@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LVMH Media Contacts — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#020F2A;
+    --dark-blue:#0C2E56;
+    --slate:#586170;
+    --light-grey:#97A4AD;
+    --cream:#F7F2EC;
+    --gold:#ECDAA6;
+    --rust:#984124;
+    --white:#FFFFFF;
+    --radius:4px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Calibri','Segoe UI','Candara',sans-serif;
+    background:var(--cream);
+    color:var(--navy);
+    display:flex;
+    min-height:100vh;
+    font-size:14px;
+  }
+  ::selection{background:var(--gold); color:var(--navy);}
+
+  /* SIDEBAR — dark navy, gold kicker, white text (per "dark slide" style) */
+  .sidebar{
+    width:232px;
+    background:var(--navy);
+    padding:30px 18px;
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
+    color:var(--white);
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-size:24px;
+    font-weight:500;
+    color:var(--white);
+    letter-spacing:.2px;
+    margin-bottom:3px;
+  }
+  .brand-sub{
+    font-size:8px;
+    letter-spacing:2px;
+    color:var(--gold);
+    text-transform:uppercase;
+    font-weight:700;
+    margin-bottom:30px;
+  }
+  .nav-group{margin-bottom:22px;}
+  .nav-label{
+    font-size:8px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--light-grey);
+    margin-bottom:9px;
+    padding:0 10px;
+    font-weight:700;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:9px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    color:#C9D2DC;
+    font-size:13.5px;
+    margin-bottom:2px;
+    transition:background .15s;
+  }
+  .nav-item:hover{background:var(--dark-blue);}
+  .nav-item.active{background:var(--dark-blue); color:var(--white); font-weight:600; box-shadow:inset 2px 0 0 var(--gold);}
+  .nav-badge{
+    background:rgba(255,255,255,0.1);
+    color:var(--light-grey);
+    font-size:10.5px;
+    padding:1px 7px;
+    border-radius:2px;
+    font-weight:600;
+  }
+  .nav-item.active .nav-badge{background:var(--gold); color:var(--navy);}
+
+  /* MAIN */
+  .main{flex:1; padding:30px 42px 60px; overflow-y:auto; position:relative;}
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    gap:20px;
+  }
+  .page-kicker{
+    font-size:8px; letter-spacing:2px; text-transform:uppercase; font-weight:700;
+    color:var(--rust); margin-bottom:4px;
+  }
+  .page-title{font-family:'Fraunces',serif; font-size:28px; font-weight:500; color:var(--navy); line-height:1;}
+  .topbar-right{display:flex; align-items:center; gap:12px;}
+  .search-box{
+    background:var(--white);
+    border:1px solid #E3DED3;
+    border-radius:2px;
+    padding:9px 14px;
+    font-size:13px;
+    width:230px;
+    color:var(--slate);
+  }
+  .badge-local{
+    background:var(--white);
+    color:var(--rust);
+    border:1px solid #E3DED3;
+    padding:7px 12px;
+    border-radius:2px;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.3px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  hr.divider{border:none; height:1px; background:var(--light-grey); margin-bottom:26px; opacity:.5;}
+
+  /* STATS */
+  .stats-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px;}
+  .stat-card{
+    background:var(--cream);
+    border:1px solid #E9E3D6;
+    border-radius:var(--radius);
+    padding:0 0 18px;
+    overflow:hidden;
+    box-shadow:0 3px 8px rgba(2,15,42,0.05);
+  }
+  .stat-card .accent-band{height:6px; width:100%; background:var(--rust);}
+  .stat-card:nth-child(2) .accent-band{background:var(--gold);}
+  .stat-card:nth-child(3) .accent-band{background:var(--dark-blue);}
+  .stat-card:nth-child(4) .accent-band{background:var(--slate);}
+  .stat-card-body{padding:16px 20px 0;}
+  .stat-num{font-family:'Fraunces',serif; font-size:34px; color:var(--navy); font-weight:600;}
+  .stat-label{color:var(--slate); font-size:11.5px; margin-top:2px; text-transform:uppercase; letter-spacing:.6px; font-weight:600;}
+
+  .section-label{
+    font-size:8px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--slate); margin-bottom:12px; font-weight:700;
+  }
+
+  /* CARD */
+  .panel{background:var(--white); border:1px solid #E9E3D6; border-radius:var(--radius); padding:20px; box-shadow:0 3px 10px rgba(2,15,42,0.04);}
+
+  /* CONTACTS GRID */
+  .filters-row{display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;}
+  select, input[type=text]{
+    background:var(--white);
+    border:1px solid #E3DED3;
+    border-radius:2px;
+    padding:8px 10px;
+    font-size:13px;
+    color:var(--navy);
+    font-family:inherit;
+  }
+  .contacts-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(262px,1fr)); gap:14px;}
+  .contact-card{
+    background:var(--cream);
+    border:1px solid #E9E3D6;
+    border-radius:var(--radius);
+    padding:0 0 16px;
+    cursor:pointer;
+    transition:box-shadow .15s, transform .15s;
+    overflow:hidden;
+  }
+  .contact-card:hover{box-shadow:0 4px 10px rgba(2,15,42,0.08); border-color:var(--light-grey);}
+  .card-accent{height:5px; width:100%; background:var(--dark-blue);}
+  .contact-card-body{padding:14px 16px 0;}
+  .contact-top{display:flex; gap:10px; align-items:center; margin-bottom:10px;}
+  .avatar{
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:600; color:var(--navy); font-size:12px; flex-shrink:0;
+    font-family:'Fraunces',serif;
+    background:var(--white);
+    border:1px solid var(--navy);
+    letter-spacing:.5px;
+  }
+  .contact-name{font-weight:700; font-size:14px; color:var(--navy);}
+  .contact-title{color:var(--slate); font-size:11.5px;}
+  .contact-meta{font-size:10.5px; color:var(--slate); margin-bottom:10px; display:flex; gap:6px; flex-wrap:wrap;}
+  .meta-chip{background:var(--white); border:1px solid #E9E3D6; padding:2px 7px; border-radius:4px; font-weight:600;}
+  .tags-row{display:flex; flex-wrap:wrap; gap:5px;}
+  .tag{
+    font-size:10px;
+    background:var(--dark-blue);
+    color:var(--white);
+    padding:3px 8px;
+    border-radius:3px;
+    font-weight:600;
+    letter-spacing:.2px;
+  }
+  .status-dot{width:6px; height:6px; border-radius:50%; display:inline-block; margin-right:5px;}
+  .status-dot.active{background:var(--dark-blue);}
+  .status-dot.inactive{background:var(--rust);}
+
+  /* CHAT QUERY */
+  .chat-wrap{max-width:780px;}
+  .chat-input-row{display:flex; gap:10px; margin-bottom:20px;}
+  .chat-input-row input{flex:1; padding:13px 16px; font-size:14px; border-radius:2px;}
+  .btn{
+    background:var(--navy); color:var(--white); border:none; padding:10px 18px;
+    border-radius:2px; font-weight:700; font-size:12.5px; cursor:pointer;
+    font-family:inherit; transition:background .15s; letter-spacing:.2px;
+  }
+  .btn:hover{background:var(--dark-blue);}
+  .btn.secondary{background:var(--white); color:var(--navy); border:1px solid #E3DED3;}
+  .btn.secondary:hover{background:var(--cream);}
+  .btn.small{padding:7px 13px; font-size:11.5px;}
+  .suggestion-chip{
+    display:inline-block; background:var(--white); border:1px solid #E3DED3; color:var(--slate);
+    padding:5px 11px; border-radius:2px; font-size:11px; margin:3px 6px 3px 0; text-transform:uppercase; letter-spacing:.4px;
+    cursor:pointer;
+  }
+  .suggestion-chip:hover{border-color:var(--rust); color:var(--rust);}
+  .chat-response{
+    background:var(--white); border:1px solid #E9E3D6; border-radius:var(--radius);
+    padding:16px 18px; margin-top:10px; border-top:3px solid var(--gold);
+  }
+  .chat-response-text{font-size:13px; margin-bottom:12px; color:var(--navy);}
+  table.result-table{width:100%; border-collapse:collapse; font-size:12px;}
+  table.result-table th{
+    text-align:left; padding:8px 10px; color:var(--slate);
+    font-weight:700; border-bottom:1px solid #E9E3D6; font-size:9.5px;
+    text-transform:uppercase; letter-spacing:.8px;
+  }
+  table.result-table td{padding:9px 10px; border-bottom:1px solid #F0ECE3; color:var(--navy);}
+  .event-row:hover td{background:var(--cream);}
+
+  /* MULTI-SELECT FILTER WIDGET */
+  .multiselect{position:relative; display:inline-block;}
+  .multiselect-btn{
+    background:var(--white); border:1px solid #E3DED3; border-radius:2px;
+    padding:8px 26px 8px 10px; font-size:13px; color:var(--navy); cursor:pointer;
+    font-family:inherit; min-width:130px; text-align:left; position:relative;
+  }
+  .multiselect-btn:after{content:"▾"; color:var(--slate); font-size:9px; position:absolute; right:10px; top:50%; transform:translateY(-50%);}
+  .multiselect-panel{
+    display:none; position:absolute; top:calc(100% + 4px); left:0; background:var(--white);
+    border:1px solid #E3DED3; border-radius:2px; padding:10px; z-index:30;
+    max-height:240px; overflow-y:auto; min-width:210px; box-shadow:0 6px 16px rgba(2,15,42,0.14);
+  }
+  .multiselect-panel.open{display:block;}
+  .multiselect-actions{font-size:10px; text-transform:uppercase; letter-spacing:.4px; margin-bottom:8px;}
+  .multiselect-actions span{color:var(--rust); cursor:pointer; margin-right:12px; font-weight:700;}
+  .multiselect-panel label{display:flex; gap:7px; align-items:center; font-size:12.5px; padding:4px 0; cursor:pointer; color:var(--navy); white-space:nowrap;}
+
+  /* CONTACT SEARCH-ADD */
+  #inviteSearchResults{
+    position:absolute; top:100%; left:0; right:0; background:var(--white);
+    border:1px solid #E3DED3; border-radius:2px; z-index:25; max-height:220px;
+    overflow-y:auto; display:none; box-shadow:0 6px 16px rgba(2,15,42,0.14);
+  }
+  #inviteSearchResults.open{display:block;}
+  .search-result-item{padding:9px 12px; font-size:12.5px; cursor:pointer; border-bottom:1px solid #F0ECE3;}
+  .search-result-item:hover{background:var(--cream);}
+  .search-result-item:last-child{border-bottom:none;}
+
+  /* INVITE ROW CHECKBOX */
+  .invite-row-check{margin-right:4px; cursor:pointer;}
+  tr.invite-row td{cursor:default;}
+
+  /* UPLOAD */
+  .upload-zone{
+    display:block; width:100%;
+    border:2px dashed #D8D1C2; border-radius:var(--radius);
+    padding:40px; text-align:center; color:var(--slate);
+    cursor:pointer; transition:border-color .15s, background .15s; background:var(--cream);
+    box-sizing:border-box;
+  }
+  .upload-zone:hover{border-color:var(--rust);}
+  .upload-zone.drag-active{border-color:var(--rust); background:#FBEDE7;}
+  .upload-zone input{display:none;}
+
+  /* MODAL */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(2,15,42,0.55);
+    align-items:center; justify-content:center; z-index:100;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--white); border-radius:2px; padding:26px; width:440px;
+    max-height:80vh; overflow-y:auto; border-top:4px solid var(--navy);
+  }
+  .modal-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .modal-header h3{font-family:'Fraunces',serif; font-weight:500; font-size:20px; color:var(--navy);}
+  .close-x{cursor:pointer; color:var(--slate); font-size:18px;}
+  .form-row{margin-bottom:12px;}
+  .form-row label{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--slate); margin-bottom:4px; font-weight:700;}
+  .form-row input, .form-row select{width:100%;}
+
+  .hidden{display:none !important;}
+  .empty-state{text-align:center; padding:50px 20px; color:var(--light-grey);}
+
+  /* FOOTER — recurring furniture per brand guide */
+  .app-footer{
+    margin-top:36px; padding-top:12px;
+    border-top:0.5px solid var(--light-grey);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:8.5px; color:var(--light-grey); font-style:italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">LVMH</div>
+  <div class="brand-sub">Media Contacts</div>
+
+  <div class="nav-group">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" data-tab="dashboard">Dashboard</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Directory</div>
+    <div class="nav-item" data-tab="contacts">Contacts <span class="nav-badge" id="navContactsCount">20</span></div>
+    <div class="nav-item" data-tab="events">Events <span class="nav-badge" id="navEventsCount">5</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Tools</div>
+    <div class="nav-item" data-tab="query">Ask a Question</div>
+    <div class="nav-item" data-tab="invite">Build Invite List</div>
+    <div class="nav-item" data-tab="contactsUpload">Upload / Update Contacts</div>
+    <div class="nav-item" data-tab="upload">Upload Attendance</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-kicker">LVMH · MEDIA DATA & PERFORMANCE</div>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <input class="search-box" placeholder="Search everything…" id="globalSearch">
+      <div class="badge-local">Local Session — Demo</div>
+      <button class="btn" id="quickAddBtn">Add Contact</button>
+    </div>
+  </div>
+  <hr class="divider">
+
+  <!-- DASHBOARD -->
+  <div class="tab-panel" id="tab-dashboard">
+    <div class="stats-row">
+      <div class="stat-card"><div class="accent-band"></div><div class="stat-card-body"><div class="stat-num" id="statTotal">20</div><div class="stat-label">Total Contacts</div></div></div>
+      <div class="stat-card"><div class="accent-band"></div><div class="stat-card-body"><div class="stat-num" id="statActive">0</div><div class="stat-label">Active Contacts</div></div></div>
+      <div class="stat-card"><div class="accent-band"></div><div class="stat-card-body"><div class="stat-num" id="statEvents">5</div><div class="stat-label">Tracked Events</div></div></div>
+      <div class="stat-card"><div class="accent-band"></div><div class="stat-card-body"><div class="stat-num" id="statAttend">0</div><div class="stat-label">Attendance Records</div></div></div>
+    </div>
+
+    <div class="section-label">GitHub Sync</div>
+    <div class="panel" style="margin-bottom:26px;">
+      <div id="syncStatus" style="font-size:13px; color:var(--slate); margin-bottom:12px;">Loading data…</div>
+      <p style="color:var(--slate); font-size:12px; margin-bottom:14px; max-width:620px;">
+        This dashboard reads <code>contacts.xlsx</code> and <code>attendance.xlsx</code> from the repo root when it loads.
+        To publish changes to the whole team: make your edits here or in Excel, click <strong>Export</strong> below, then upload the
+        downloaded file(s) into the GitHub repo (replacing the existing ones) via "Add file → Upload files." Next time anyone opens
+        this page, they'll see the update.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn small" id="exportContactsBtn">Export contacts.xlsx</button>
+        <button class="btn small" id="exportAttendanceBtn">Export attendance.xlsx</button>
+        <button class="btn secondary small" id="reloadFromGithubBtn">Reload from GitHub</button>
+      </div>
+    </div>
+
+    <div class="section-label">Recently Added Contacts</div>
+    <div class="panel"><div class="contacts-grid" id="recentContacts"></div></div>
+  </div>
+
+  <!-- CONTACTS -->
+  <div class="tab-panel hidden" id="tab-contacts">
+    <div id="eventFilterBanner"></div>
+    <div class="filters-row">
+      <select id="fMarket"><option value="">All Markets</option></select>
+      <select id="fCity"><option value="">All Cities</option></select>
+      <select id="fSeniority"><option value="">All Seniority</option></select>
+      <select id="fStatus"><option value="">All Status</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+      <button class="btn secondary small" onclick="renderContacts()">Apply</button>
+    </div>
+    <div class="contacts-grid" id="contactsGrid"></div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="tab-panel hidden" id="tab-events">
+    <div class="panel">
+      <table class="result-table" id="eventsTable">
+        <thead><tr><th>Event Name</th><th>Date</th><th>Attendees</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHAT QUERY -->
+  <div class="tab-panel hidden" id="tab-query">
+    <div class="chat-wrap">
+      <div class="section-label">Ask in plain language</div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="e.g. Who attended ABM 2025 and JBP 2025?">
+        <button class="btn" id="chatAskBtn">Ask</button>
+      </div>
+      <div>
+        <span class="suggestion-chip" data-q="Who attended ABM 2025 and JBP 2025?">Attended two events</span>
+        <span class="suggestion-chip" data-q="Show me all managers based in New York">Managers in NY</span>
+        <span class="suggestion-chip" data-q="Who is inactive?">Inactive contacts</span>
+        <span class="suggestion-chip" data-q="Show contacts based in Paris">Contacts in Paris</span>
+        <span class="suggestion-chip" data-q="Directors in the Fashion & Leather Goods division">Directors, F&LG</span>
+        <span class="suggestion-chip" data-q="Who attended the most events?">Most active</span>
+      </div>
+      <div id="chatResults"></div>
+
+      <div class="section-label" style="margin-top:32px;">Quick Edit — single field, requires confirmation</div>
+      <p style="color:var(--slate); font-size:12px; margin-bottom:10px;">
+        Format: <em>update [Contact ID or email] [field] to [new value]</em>. Editable fields: title, status, tier, market, seniority, division, brand, first name, last name, email, function.
+      </p>
+      <div class="chat-input-row">
+        <input type="text" id="editCmdInput" placeholder="e.g. update ADP-002 title to Senior Manager, Media &amp; Digital">
+        <button class="btn secondary" id="editCmdBtn">Preview Change</button>
+      </div>
+      <div id="editCmdPreview"></div>
+    </div>
+  </div>
+
+  <!-- INVITE LIST BUILDER -->
+  <div class="tab-panel hidden" id="tab-invite">
+    <div class="panel" style="max-width:840px;">
+      <div class="section-label">Build an invite list</div>
+      <div class="filters-row" id="inviteMultiSelectRow"></div>
+      <div class="filters-row">
+        <label style="font-size:12.5px; color:var(--slate); display:flex; align-items:center; gap:8px;">
+          Exclude contacts who already attended:
+          <select id="invExcludeEvent"><option value="">— none —</option></select>
+        </label>
+      </div>
+
+      <div style="margin:18px 0 4px;">
+        <label style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--slate); font-weight:700; display:block; margin-bottom:6px;">Add a contact not shown above</label>
+        <div style="position:relative; max-width:380px;">
+          <input type="text" id="inviteSearchInput" placeholder="Search by name, email, or Contact ID…" style="width:100%;" autocomplete="off">
+          <div id="inviteSearchResults"></div>
+        </div>
+      </div>
+
+      <div id="inviteCount" style="margin:16px 0 8px; font-size:13px; color:var(--navy); font-weight:600;"></div>
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <button class="btn small" id="inviteDownloadBtn">Download as Excel</button>
+        <button class="btn secondary small" id="inviteCopyBtn">Copy Emails to Clipboard</button>
+        <button class="btn secondary small" id="inviteSelectAllBtn">Select All</button>
+        <button class="btn secondary small" id="inviteDeselectAllBtn">Deselect All</button>
+      </div>
+      <div id="invitePreview" style="max-height:440px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- UPLOAD / UPDATE CONTACTS -->
+  <div class="tab-panel hidden" id="tab-contactsUpload">
+    <div class="panel" style="max-width:640px;">
+      <div class="section-label">Upload / update contacts (.xlsx / .csv)</div>
+      <p style="color:var(--slate); font-size:12.5px; margin-bottom:16px;">
+        Expected columns: Division of Business, Brand, Contact ID, First Name, Last Name, Function, Title, Email Address, Market, Tiers, Seniority Level Tier, Active/Inactive.
+        <br><br>
+        Matching is by <strong>Contact ID</strong> — an existing ID updates that contact's record in place; a new ID adds a new contact. Rows with no Contact ID are skipped and reported.
+      </p>
+      <label class="upload-zone" id="contactsUploadZone">
+        <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; color:var(--slate); margin-bottom:8px;">Select File</div>
+        <div>Click to choose a file, or drag one here</div>
+        <input type="file" id="contactsFileInput" accept=".xlsx,.csv">
+      </label>
+      <div id="contactsUploadPreview"></div>
+    </div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="tab-panel hidden" id="tab-upload">
+    <div class="panel" style="max-width:600px;">
+      <div class="section-label">Upload event attendance (.xlsx / .csv)</div>
+      <p style="color:var(--slate); font-size:12.5px; margin-bottom:16px;">
+        Expected columns: Contact ID, First Name, Last Name, Brand, Event Name, Event Date, Matched
+      </p>
+      <label class="upload-zone" id="uploadZone">
+        <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; color:var(--slate); margin-bottom:8px;">Select File</div>
+        <div>Click to choose a file, or drag one here</div>
+        <input type="file" id="fileInput" accept=".xlsx,.csv">
+      </label>
+      <div id="uploadPreview"></div>
+    </div>
+  </div>
+
+  <div class="app-footer">
+    <span>STRICTLY CONFIDENTIAL – INTERNAL USE ONLY – DEMO PROTOTYPE</span>
+    <span>Relationship Studio</span>
+  </div>
+</div>
+
+<!-- MODAL: contact profile / edit -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Contact</h3>
+      <span class="close-x" id="modalClose">✕</span>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- FAKE SEED DATA ---------------- */
+const BRAND_INFO = [
+  {name:"Acqua di Parma",      division:"Parfums & Cosmetics",      prefix:"ADP",  domain:"acquadiparma.it"},
+  {name:"Guerlain",            division:"Parfums & Cosmetics",      prefix:"GUE",  domain:"guerlain.fr"},
+  {name:"Givenchy Parfums",    division:"Parfums & Cosmetics",      prefix:"GIV",  domain:"givenchybeauty.com"},
+  {name:"Moët & Chandon",      division:"Wines & Spirits",          prefix:"MOET", domain:"moet.com"},
+  {name:"Hennessy",            division:"Wines & Spirits",          prefix:"HEN",  domain:"hennessy.com"},
+  {name:"Veuve Clicquot",      division:"Wines & Spirits",          prefix:"VCP",  domain:"veuveclicquot.com"},
+  {name:"Louis Vuitton",       division:"Fashion & Leather Goods",  prefix:"LV",   domain:"louisvuitton.com"},
+  {name:"Fendi",               division:"Fashion & Leather Goods",  prefix:"FEN",  domain:"fendi.it"},
+  {name:"Celine",              division:"Fashion & Leather Goods",  prefix:"CEL",  domain:"celine.fr"},
+  {name:"Loewe",               division:"Fashion & Leather Goods",  prefix:"LOW",  domain:"loewe.com"},
+  {name:"TAG Heuer",           division:"Watches & Jewelry",        prefix:"TAG",  domain:"tagheuer.com"},
+  {name:"Bulgari",             division:"Watches & Jewelry",        prefix:"BVL",  domain:"bulgari.it"},
+  {name:"Tiffany & Co.",       division:"Watches & Jewelry",        prefix:"TIF",  domain:"tiffany.com"},
+  {name:"Sephora",             division:"Selective Retailing",      prefix:"SEP",  domain:"sephora.com"},
+  {name:"DFS",                 division:"Selective Retailing",      prefix:"DFS",  domain:"dfs.com"},
+];
+const FUNCTIONS = ["Media & Digital","Communications & Events","Retail Excellence","Client Development","E-commerce","Finance & Control","Human Resources"];
+const TITLES = [
+  {text:"Coordinator, Media & Digital", seniority:"Coordinator / Specialist"},
+  {text:"Social Media & Digital Manager", seniority:"Manager+"},
+  {text:"Senior Manager, Client Development", seniority:"Manager+"},
+  {text:"Head of Media & Performance", seniority:"Director+"},
+  {text:"Retail Operations Director", seniority:"Director+"},
+  {text:"Communications Director", seniority:"Director+"},
+  {text:"VP, Global Communications", seniority:"C-Suite / EVP"},
+  {text:"SVP, Retail Excellence", seniority:"C-Suite / EVP"},
+  {text:"E-commerce Manager", seniority:"Manager+"},
+  {text:"HR Business Partner", seniority:"Manager+"},
+  {text:"Finance Manager", seniority:"Manager+"},
+  {text:"Coordinator, Client Development", seniority:"Coordinator / Specialist"},
+  {text:"Media & Digital Specialist", seniority:"Coordinator / Specialist"},
+  {text:"EVP, Global Media", seniority:"C-Suite / EVP"},
+];
+const MARKETS = ["Global","Americas","EMEA","APAC","France","Italy","North America","LATAM"];
+const CITIES = ["New York","Paris","Milan","London","Miami","Los Angeles","Hong Kong","Tokyo"];
+const FIRST = ["Elena","Kenji","Amara","Théo","Ingrid","Rafael","Noor","Callum","Simone","Diego","Freya","Tomás","Anaïs","Kwame","Isla","Mateo","Selin","Rowan","Bianca","Hugo"];
+const LAST = ["Voss","Takahashi","Odom","Lindqvist","Bellamy","Suárez","Farouk","MacAllister","Duval","Nakamura","Sørensen","Alvarado","Renard","Osei","Kavanagh","Feroz","Lindgren","Castellano","Marchetti","Beaumont"];
+const EVENTS = [
+  {id:"E1", name:"ABM 2025", date:"2025-03-20"},
+  {id:"E2", name:"ABM 2026", date:"2026-03-19"},
+  {id:"E3", name:"JBP 2025", date:"2025-04-03"},
+  {id:"E4", name:"JBP 2026", date:"2026-03-31"},
+  {id:"E5", name:"MAD 2025", date:"2025-04-30"},
+  {id:"E6", name:"MAD 2026", date:"2026-05-19"},
+];
+
+function seedContacts(){
+  const contacts = [];
+  const idCounters = {};
+  for(let i=0;i<20;i++){
+    const fn = FIRST[i], ln = LAST[i];
+    const brand = BRAND_INFO[i % BRAND_INFO.length];
+    const titleObj = TITLES[i % TITLES.length];
+    idCounters[brand.prefix] = (idCounters[brand.prefix] || 0) + 1;
+    const idNum = String(idCounters[brand.prefix]).padStart(3,"0");
+    contacts.push({
+      id: brand.prefix + "-" + idNum,
+      division: brand.division,
+      brand: brand.name,
+      first: fn,
+      last: ln,
+      function: FUNCTIONS[i % FUNCTIONS.length],
+      title: titleObj.text,
+      email: (fn[0] + "." + ln.toUpperCase() + "@" + brand.domain).toUpperCase(),
+      market: MARKETS[i % MARKETS.length],
+      city: CITIES[i % CITIES.length],
+      seniority: titleObj.seniority,
+      status: i % 6 === 0 ? "Inactive" : "Active",
+    });
+  }
+  return contacts;
+}
+
+function seedAttendance(contacts){
+  const rows = [];
+  contacts.forEach((c, i) => {
+    // give each contact 0-3 events, deterministic-ish
+    const numEvents = (i % 4);
+    for(let j=0;j<numEvents;j++){
+      const ev = EVENTS[(i+j) % EVENTS.length];
+      if(!rows.find(r => r.contactId===c.id && r.eventId===ev.id)){
+        rows.push({contactId:c.id, eventId:ev.id, matched:"Yes"});
+      }
+    }
+  });
+  return rows;
+}
+
+/* ---------------- STATE ---------------- */
+let contacts = [];
+let attendance = [];
+
+function persist(){
+  localStorage.setItem("demo_contacts", JSON.stringify(contacts));
+  localStorage.setItem("demo_attendance", JSON.stringify(attendance));
+}
+
+function eventsForContact(cid){
+  return attendance.filter(a => a.contactId === cid).map(a => EVENTS.find(e => e.id === a.eventId)).filter(Boolean);
+}
+function initials(c){ return (c.first[0]+c.last[0]).toUpperCase(); }
+
+/* ---------------- NAV ---------------- */
+document.querySelectorAll(".nav-item").forEach(item=>{
+  item.addEventListener("click", ()=>{
+    document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));
+    item.classList.add("active");
+    const tab = item.dataset.tab;
+    document.querySelectorAll(".tab-panel").forEach(p=>p.classList.add("hidden"));
+    document.getElementById("tab-"+tab).classList.remove("hidden");
+    document.getElementById("pageTitle").textContent = item.textContent.trim().replace(/\d+$/,'').trim();
+    if(tab==="contacts") renderContacts();
+    if(tab==="events") renderEvents();
+    if(tab==="dashboard") renderDashboard();
+    if(tab==="invite") { populateInviteFilters(); updateInviteList(); }
+  });
+});
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard(){
+  document.getElementById("statTotal").textContent = contacts.length;
+  document.getElementById("statActive").textContent = contacts.filter(c=>c.status==="Active").length;
+  document.getElementById("statEvents").textContent = EVENTS.length;
+  document.getElementById("statAttend").textContent = attendance.length;
+  document.getElementById("navContactsCount").textContent = contacts.length;
+  document.getElementById("navEventsCount").textContent = EVENTS.length;
+
+  const recent = contacts.slice(0,4);
+  document.getElementById("recentContacts").innerHTML = recent.map(cardHTML).join("");
+  attachCardHandlers();
+}
+
+/* ---------------- CONTACTS ---------------- */
+function populateFilters(){
+  const marketSel = document.getElementById("fMarket");
+  const citySel = document.getElementById("fCity");
+  const senSel = document.getElementById("fSeniority");
+  if(marketSel.options.length<=1){
+    MARKETS.forEach(m=>marketSel.innerHTML += `<option value="${m}">${m}</option>`);
+    CITIES.forEach(c=>citySel.innerHTML += `<option value="${c}">${c}</option>`);
+    ["Coordinator / Specialist","Manager+","Director+","C-Suite / EVP"].forEach(s=>senSel.innerHTML += `<option value="${s}">${s}</option>`);
+  }
+}
+
+function cardHTML(c){
+  const tags = eventsForContact(c.id).map(e=>`<span class="tag">${e.name}</span>`).join("");
+  return `
+  <div class="contact-card" data-id="${c.id}">
+    <div class="card-accent" style="background:${c.status==='Active' ? 'var(--dark-blue)' : 'var(--rust)'}"></div>
+    <div class="contact-card-body">
+      <div class="contact-top">
+        <div class="avatar">${initials(c)}</div>
+        <div>
+          <div class="contact-name">${c.first} ${c.last}</div>
+          <div class="contact-title">${c.title}, ${c.brand}</div>
+        </div>
+      </div>
+      <div class="contact-meta">
+        <span class="meta-chip"><span class="status-dot ${c.status==='Active'?'active':'inactive'}"></span>${c.status}</span>
+        <span class="meta-chip">${c.market}</span>
+        <span class="meta-chip">${c.city}</span>
+        <span class="meta-chip">${c.seniority}</span>
+      </div>
+      <div class="tags-row">${tags || '<span style="color:var(--light-grey); font-size:11px;">No events yet</span>'}</div>
+    </div>
+  </div>`;
+}
+
+let activeEventFilter = null; // {id, name} when viewing "attendees of X"
+
+function renderContacts(){
+  populateFilters();
+  const banner = document.getElementById("eventFilterBanner");
+  if(activeEventFilter){
+    banner.innerHTML = `
+      <div class="chat-response" style="border-top-color:var(--dark-blue); margin-bottom:16px;">
+        <div class="chat-response-text">Showing attendees of <strong>${activeEventFilter.name}</strong>.
+        <span id="clearEventFilterBtn" style="color:var(--rust); cursor:pointer; font-weight:700; margin-left:8px;">Clear ✕</span></div>
+      </div>`;
+    document.getElementById("clearEventFilterBtn").onclick = ()=>{ activeEventFilter = null; renderContacts(); };
+  } else {
+    banner.innerHTML = "";
+  }
+
+  const mk = document.getElementById("fMarket").value;
+  const ct = document.getElementById("fCity").value;
+  const sn = document.getElementById("fSeniority").value;
+  const st = document.getElementById("fStatus").value;
+  let list = contacts.filter(c =>
+    (!mk || c.market===mk) &&
+    (!ct || c.city===ct) &&
+    (!sn || c.seniority===sn) &&
+    (!st || c.status===st)
+  );
+  if(activeEventFilter){
+    const attendedIds = attendance.filter(a=>a.eventId===activeEventFilter.id).map(a=>a.contactId);
+    list = list.filter(c=>attendedIds.includes(c.id));
+  }
+  document.getElementById("contactsGrid").innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="empty-state">No contacts match these filters.</div>`;
+  attachCardHandlers();
+}
+
+function attachCardHandlers(){
+  document.querySelectorAll(".contact-card").forEach(card=>{
+    card.addEventListener("click", ()=> openContactModal(card.dataset.id));
+  });
+}
+
+/* ---------------- MODAL ---------------- */
+const modalOverlay = document.getElementById("modalOverlay");
+document.getElementById("modalClose").addEventListener("click", ()=> modalOverlay.classList.remove("open"));
+modalOverlay.addEventListener("click", (e)=>{ if(e.target===modalOverlay) modalOverlay.classList.remove("open"); });
+
+function openContactModal(id){
+  const c = contacts.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById("modalTitle").textContent = c.first + " " + c.last;
+  const tags = eventsForContact(c.id).map(e=>`<span class="tag">${e.name}</span>`).join("") || '<span style="color:var(--slate-light); font-size:12px;">No events recorded</span>';
+  document.getElementById("modalBody").innerHTML = `
+    <div class="form-row"><label>First Name</label><input type="text" id="editFirst" value="${c.first}"></div>
+    <div class="form-row"><label>Last Name</label><input type="text" id="editLast" value="${c.last}"></div>
+    <div class="form-row"><label>Title</label><input type="text" id="editTitle" value="${c.title}"></div>
+    <div class="form-row"><label>Brand</label><input type="text" id="editBrand" value="${c.brand}"></div>
+    <div class="form-row"><label>Email</label><input type="text" id="editEmail" value="${c.email}"></div>
+    <div class="form-row"><label>Market</label>
+      <select id="editMarket">${MARKETS.map(m=>`<option ${m===c.market?'selected':''}>${m}</option>`).join('')}</select>
+    </div>
+    <div class="form-row"><label>City</label>
+      <select id="editCity">${CITIES.map(ct=>`<option ${ct===c.city?'selected':''}>${ct}</option>`).join('')}</select>
+    </div>
+    <div class="form-row"><label>Seniority Level Tier</label>
+      <select id="editSeniority">${["Coordinator / Specialist","Manager+","Director+","C-Suite / EVP"].map(s=>`<option ${s===c.seniority?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-row"><label>Status</label>
+      <select id="editStatus"><option ${c.status==='Active'?'selected':''}>Active</option><option ${c.status==='Inactive'?'selected':''}>Inactive</option></select>
+    </div>
+    <div class="form-row"><label>Events Attended</label><div class="tags-row">${tags}</div></div>
+    <div style="display:flex; gap:8px; margin-top:16px;">
+      <button class="btn small" id="saveContactBtn">Save Changes</button>
+      <button class="btn secondary small" id="cancelContactBtn">Cancel</button>
+    </div>
+  `;
+  modalOverlay.classList.add("open");
+  document.getElementById("saveContactBtn").onclick = ()=>{
+    c.first = document.getElementById("editFirst").value;
+    c.last = document.getElementById("editLast").value;
+    c.title = document.getElementById("editTitle").value;
+    c.brand = document.getElementById("editBrand").value;
+    c.email = document.getElementById("editEmail").value;
+    c.market = document.getElementById("editMarket").value;
+    c.city = document.getElementById("editCity").value;
+    c.seniority = document.getElementById("editSeniority").value;
+    c.status = document.getElementById("editStatus").value;
+    persist();
+    modalOverlay.classList.remove("open");
+    renderContacts(); renderDashboard();
+  };
+  document.getElementById("cancelContactBtn").onclick = ()=> modalOverlay.classList.remove("open");
+}
+
+document.getElementById("quickAddBtn").addEventListener("click", ()=>{
+  const id = "NEW-" + (200 + contacts.length);
+  const c = {id, division:BRAND_INFO[0].division, brand:BRAND_INFO[0].name, first:"New", last:"Contact", function:FUNCTIONS[0], title:"Coordinator, Media & Digital", email:"NEW.CONTACT@EXAMPLE.COM", market:"Global", city:CITIES[0], seniority:"Coordinator / Specialist", status:"Active"};
+  contacts.unshift(c);
+  persist();
+  openContactModal(id);
+  renderDashboard();
+});
+
+/* ---------------- EVENTS ---------------- */
+function renderEvents(){
+  const tbody = document.querySelector("#eventsTable tbody");
+  tbody.innerHTML = EVENTS.map(e=>{
+    const count = attendance.filter(a=>a.eventId===e.id).length;
+    return `<tr class="event-row" data-event-id="${e.id}" style="cursor:pointer;"><td>${e.name}</td><td>${e.date}</td><td>${count}</td></tr>`;
+  }).join("");
+  document.querySelectorAll(".event-row").forEach(row=>{
+    row.addEventListener("click", ()=>{
+      const ev = EVENTS.find(e=>e.id===row.dataset.eventId);
+      activeEventFilter = ev;
+      document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));
+      document.querySelector('.nav-item[data-tab="contacts"]').classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(p=>p.classList.add("hidden"));
+      document.getElementById("tab-contacts").classList.remove("hidden");
+      document.getElementById("pageTitle").textContent = "Contacts";
+      renderContacts();
+    });
+  });
+}
+
+/* ---------------- CHAT QUERY (simple heuristic parser) ---------------- */
+function runQuery(q){
+  const ql = q.toLowerCase();
+  let results = [...contacts];
+  let explain = [];
+  let matchedSomething = false;
+
+  // seniority — check most specific tier terms first
+  if(ql.includes("c-suite") || ql.includes("c suite") || ql.includes("evp") || ql.includes("chief") || ql.includes(" svp") || ql.includes(" vp") || ql.includes("vice president") || ql.includes("executive")){
+    results = results.filter(c=>c.seniority==="C-Suite / EVP"); explain.push("seniority = C-Suite / EVP"); matchedSomething = true;
+  } else if(ql.includes("director")){
+    results = results.filter(c=>c.seniority==="Director+"); explain.push("seniority = Director+"); matchedSomething = true;
+  } else if(ql.includes("manager")){
+    results = results.filter(c=>c.seniority==="Manager+"); explain.push("seniority = Manager+"); matchedSomething = true;
+  } else if(ql.includes("coordinator") || ql.includes("specialist")){
+    results = results.filter(c=>c.seniority==="Coordinator / Specialist"); explain.push("seniority = Coordinator / Specialist"); matchedSomething = true;
+  }
+
+  // status
+  if(ql.includes("inactive")){ results = results.filter(c=>c.status==="Inactive"); explain.push("status = Inactive"); matchedSomething = true; }
+  if(ql.includes("active") && !ql.includes("inactive")){ results = results.filter(c=>c.status==="Active"); explain.push("status = Active"); matchedSomething = true; }
+
+  // market
+  MARKETS.forEach(m=>{
+    if(ql.includes(m.toLowerCase())){ results = results.filter(c=>c.market===m); explain.push("market = "+m); matchedSomething = true; }
+  });
+
+  // city
+  CITIES.forEach(ct=>{
+    if(ql.includes(ct.toLowerCase())){ results = results.filter(c=>c.city===ct); explain.push("city = "+ct); matchedSomething = true; }
+  });
+
+  // division
+  const uniqueDivisions = [...new Set(BRAND_INFO.map(b=>b.division))];
+  uniqueDivisions.forEach(d=>{
+    if(ql.includes(d.toLowerCase()) || (d.includes("Leather") && ql.includes("f&lg"))){
+      results = results.filter(c=>c.division===d); explain.push("division = "+d); matchedSomething = true;
+    }
+  });
+
+  // events mentioned by name
+  const matchedEvents = EVENTS.filter(e => ql.includes(e.name.toLowerCase()) || ql.includes(e.name.split(" — ")[0].toLowerCase()));
+  if(matchedEvents.length){
+    matchedEvents.forEach(ev=>{
+      const attendedIds = attendance.filter(a=>a.eventId===ev.id).map(a=>a.contactId);
+      results = results.filter(c=>attendedIds.includes(c.id));
+    });
+    explain.push("attended: " + matchedEvents.map(e=>e.name).join(" AND "));
+    matchedSomething = true;
+  }
+
+  // "attended N event(s)" — exact count
+  const countMatch = ql.match(/attended\s+(\d+)\s+events?/);
+  if(countMatch){
+    const n = parseInt(countMatch[1], 10);
+    results = results.filter(c => eventsForContact(c.id).length === n);
+    explain.push("event count = " + n);
+    matchedSomething = true;
+  }
+
+  // "most" / "top N" — rank by event count, descending
+  const topMatch = ql.match(/top\s+(\d+)/);
+  if(ql.includes("most") || topMatch){
+    const n = topMatch ? parseInt(topMatch[1], 10) : 1;
+    const ranked = [...results].sort((a,b) => eventsForContact(b.id).length - eventsForContact(a.id).length);
+    const cutoff = ranked.length ? eventsForContact(ranked[Math.min(n,ranked.length)-1].id).length : 0;
+    results = ranked.filter(c => eventsForContact(c.id).length >= cutoff).slice(0, Math.max(n, ranked.filter(c=>eventsForContact(c.id).length>=cutoff).length));
+    explain.push(topMatch ? ("top " + n + " by events attended") : "most events attended");
+    matchedSomething = true;
+  }
+
+  if(!matchedSomething){
+    return {results: [], explain: [], noMatch: true};
+  }
+
+  return {results, explain};
+}
+
+function renderChatResults(q, results, explain, noMatch){
+  const box = document.getElementById("chatResults");
+  if(noMatch){
+    box.innerHTML = `<div class="chat-response"><div class="chat-response-text">I couldn't match "${q}" to a filter this demo understands. Try a suggestion chip below, or rephrase using terms like manager/director, a market or city name, an event name, or "attended N events" / "most events" — this demo uses simple keyword matching, not a full language model, so open-ended phrasing may not resolve.</div></div>`;
+    return;
+  }
+  if(results.length===0){
+    box.innerHTML = `<div class="chat-response"><div class="chat-response-text">No contacts matched "${q}".</div></div>`;
+    return;
+  }
+  const showEventCount = /most|top\s+\d+|attended\s+\d+\s+events?/i.test(q);
+  const rows = results.map(c=>`
+    <tr>
+      <td>${c.first} ${c.last}</td>
+      <td>${c.title}</td>
+      <td>${c.brand}</td>
+      <td>${c.market}</td>
+      <td>${c.email}</td>
+      ${showEventCount ? `<td>${eventsForContact(c.id).length}</td>` : ''}
+    </tr>`).join("");
+  box.innerHTML = `
+    <div class="chat-response">
+      <div class="chat-response-text">Found <strong>${results.length}</strong> contact${results.length===1?'':'s'} matching: ${explain.length? explain.join(" · ") : "your query"}.</div>
+      <table class="result-table">
+        <thead><tr><th>Name</th><th>Title</th><th>Brand</th><th>Market</th><th>Email</th>${showEventCount ? '<th>Events</th>' : ''}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:12px;"><button class="btn small" id="downloadResultsBtn">Download as Excel</button></div>
+    </div>
+  `;
+  document.getElementById("downloadResultsBtn").onclick = ()=>{
+    const ws = XLSX.utils.json_to_sheet(results.map(c=>({
+      "First Name":c.first, "Last Name":c.last, "Title":c.title, "Brand":c.brand,
+      "Market":c.market, "City":c.city, "Email Address":c.email, "Seniority Level Tier":c.seniority, "Status":c.status,
+      "Events Attended": eventsForContact(c.id).length
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Query Results");
+    XLSX.writeFile(wb, "query-results.xlsx");
+  };
+}
+
+document.getElementById("chatAskBtn").addEventListener("click", ()=>{
+  const q = document.getElementById("chatInput").value.trim();
+  if(!q) return;
+  const {results, explain, noMatch} = runQuery(q);
+  renderChatResults(q, results, explain, noMatch);
+});
+document.getElementById("chatInput").addEventListener("keydown", (e)=>{
+  if(e.key==="Enter") document.getElementById("chatAskBtn").click();
+});
+document.querySelectorAll(".suggestion-chip").forEach(chip=>{
+  chip.addEventListener("click", ()=>{
+    document.getElementById("chatInput").value = chip.dataset.q;
+    document.getElementById("chatAskBtn").click();
+  });
+});
+
+/* ---------------- UPLOAD ---------------- */
+const uploadZone = document.getElementById("uploadZone");
+const fileInput = document.getElementById("fileInput");
+uploadZone.addEventListener("click", ()=> fileInput.click());
+fileInput.addEventListener("change", handleUpload);
+
+["dragenter","dragover"].forEach(evt=>{
+  uploadZone.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    uploadZone.classList.add("drag-active");
+  });
+});
+["dragleave","dragend"].forEach(evt=>{
+  uploadZone.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    uploadZone.classList.remove("drag-active");
+  });
+});
+uploadZone.addEventListener("drop", (e)=>{
+  e.preventDefault(); e.stopPropagation();
+  uploadZone.classList.remove("drag-active");
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if(file){
+    fileInput.files = e.dataTransfer.files;
+    handleUpload({target:{files:[file]}});
+  }
+});
+
+function handleUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt)=>{
+    const data = new Uint8Array(evt.target.result);
+    const wb = XLSX.read(data, {type:"array"});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet);
+    previewUpload(rows);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function previewUpload(rows){
+  let added = 0, matched = 0, unmatched = 0;
+  rows.forEach(r=>{
+    const cid = r["Contact ID"];
+    const evName = r["Event Name"];
+    const contact = contacts.find(c=>c.id===cid);
+    let ev = EVENTS.find(e=>e.name===evName);
+    if(!ev){
+      ev = {id:"E"+(EVENTS.length+1), name: evName || "Unnamed Event", date: r["Event Date"] || ""};
+      EVENTS.push(ev);
+    }
+    if(contact){
+      matched++;
+      if(!attendance.find(a=>a.contactId===cid && a.eventId===ev.id)){
+        attendance.push({contactId:cid, eventId:ev.id, matched:"Yes"});
+        added++;
+      }
+    } else {
+      unmatched++;
+    }
+  });
+  persist();
+  document.getElementById("uploadPreview").innerHTML = `
+    <div class="chat-response" style="margin-top:18px;">
+      <div class="chat-response-text">
+        Processed ${rows.length} row(s): <strong>${added}</strong> new attendance record(s) added,
+        <strong>${matched}</strong> matched by Contact ID, <strong>${unmatched}</strong> unmatched.
+      </div>
+    </div>`;
+  renderDashboard();
+}
+
+/* ---------------- QUICK EDIT (confirm-gated single-field update) ---------------- */
+const EDITABLE_FIELDS = {
+  "title":"title", "status":"status", "market":"market", "city":"city",
+  "seniority":"seniority", "division":"division", "brand":"brand",
+  "first name":"first", "last name":"last", "email":"email", "function":"function"
+};
+function findContactByIdOrEmail(token){
+  const t = token.trim().toLowerCase();
+  return contacts.find(c => c.id.toLowerCase()===t || c.email.toLowerCase()===t);
+}
+document.getElementById("editCmdBtn").addEventListener("click", ()=>{
+  const raw = document.getElementById("editCmdInput").value.trim();
+  const box = document.getElementById("editCmdPreview");
+  const m = raw.match(/^update\s+(\S+)\s+(title|status|market|city|seniority|division|brand|first name|last name|email|function)\s+to\s+(.+)$/i);
+  if(!m){
+    box.innerHTML = `<div class="chat-response"><div class="chat-response-text">Couldn't parse that. Use the exact format: <em>update [Contact ID or email] [field] to [new value]</em>.</div></div>`;
+    return;
+  }
+  const [, token, fieldRaw, newValue] = m;
+  const field = EDITABLE_FIELDS[fieldRaw.toLowerCase()];
+  const contact = findContactByIdOrEmail(token);
+  if(!contact){
+    box.innerHTML = `<div class="chat-response"><div class="chat-response-text">No contact found matching "${token}" (checked Contact ID and email).</div></div>`;
+    return;
+  }
+  const oldValue = contact[field];
+  box.innerHTML = `
+    <div class="chat-response">
+      <div class="chat-response-text">
+        <strong>${contact.first} ${contact.last}</strong> (${contact.id}) — field <strong>${fieldRaw}</strong>:<br>
+        <span style="color:var(--slate);">${oldValue || '(empty)'}</span> → <span style="color:var(--navy); font-weight:700;">${newValue.trim()}</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn small" id="applyEditBtn">Apply Change</button>
+        <button class="btn secondary small" id="cancelEditBtn">Cancel</button>
+      </div>
+    </div>`;
+  document.getElementById("applyEditBtn").onclick = ()=>{
+    contact[field] = newValue.trim();
+    persist();
+    box.innerHTML = `<div class="chat-response"><div class="chat-response-text">Updated <strong>${contact.first} ${contact.last}</strong>'s ${fieldRaw} to "${newValue.trim()}".</div></div>`;
+    renderContacts(); renderDashboard();
+  };
+  document.getElementById("cancelEditBtn").onclick = ()=>{ box.innerHTML = ""; };
+});
+
+/* ---------------- INVITE LIST BUILDER ---------------- */
+let inviteSelections = null; // built once in populateInviteFilters
+let inviteOverrides = new Map(); // contactId -> true (force include) / false (force exclude)
+let inviteFiltersBuilt = false;
+
+function createMultiSelect(containerEl, label, options, selectionSet){
+  const wrap = document.createElement("div");
+  wrap.className = "multiselect";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "multiselect-btn";
+  const panel = document.createElement("div");
+  panel.className = "multiselect-panel";
+  const actions = document.createElement("div");
+  actions.className = "multiselect-actions";
+  actions.innerHTML = `<span data-act="all">Select All</span><span data-act="none">Clear</span>`;
+  panel.appendChild(actions);
+
+  function refreshLabel(){
+    if(selectionSet.size===0){ btn.textContent = "No " + label + " ▾"; }
+    else if(selectionSet.size===options.length){ btn.textContent = "All " + label; }
+    else if(selectionSet.size===1){ btn.textContent = [...selectionSet][0]; }
+    else { btn.textContent = selectionSet.size + " " + label + " selected"; }
+  }
+
+  options.forEach(opt=>{
+    const lbl = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = opt;
+    cb.checked = selectionSet.has(opt);
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) selectionSet.add(opt); else selectionSet.delete(opt);
+      refreshLabel();
+      updateInviteList();
+    });
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(" " + opt));
+    panel.appendChild(lbl);
+  });
+
+  actions.querySelector('[data-act="all"]').addEventListener("click", ()=>{
+    options.forEach(o=>selectionSet.add(o));
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=true);
+    refreshLabel(); updateInviteList();
+  });
+  actions.querySelector('[data-act="none"]').addEventListener("click", ()=>{
+    selectionSet.clear();
+    panel.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=false);
+    refreshLabel(); updateInviteList();
+  });
+  btn.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    document.querySelectorAll(".multiselect-panel.open").forEach(p=>{ if(p!==panel) p.classList.remove("open"); });
+    panel.classList.toggle("open");
+  });
+
+  wrap.appendChild(btn);
+  wrap.appendChild(panel);
+  containerEl.appendChild(wrap);
+  refreshLabel();
+}
+
+document.addEventListener("click", ()=>{
+  document.querySelectorAll(".multiselect-panel.open").forEach(p=>p.classList.remove("open"));
+  document.getElementById("inviteSearchResults") && document.getElementById("inviteSearchResults").classList.remove("open");
+});
+
+function populateInviteFilters(){
+  const evSel = document.getElementById("invExcludeEvent");
+  if(inviteFiltersBuilt) return;
+  inviteFiltersBuilt = true;
+
+  const uniqueDivisions = [...new Set(BRAND_INFO.map(b=>b.division))];
+  const brandNames = BRAND_INFO.map(b=>b.name);
+  const seniorityTiers = ["Coordinator / Specialist","Manager+","Director+","C-Suite / EVP"];
+
+  inviteSelections = {
+    division: new Set(uniqueDivisions),
+    brand: new Set(brandNames),
+    market: new Set(MARKETS),
+    city: new Set(CITIES),
+    seniority: new Set(seniorityTiers),
+    status: new Set(["Active"]), // default to active-only, matching typical invite use
+  };
+
+  const row = document.getElementById("inviteMultiSelectRow");
+  row.innerHTML = "";
+  createMultiSelect(row, "Divisions", uniqueDivisions, inviteSelections.division);
+  createMultiSelect(row, "Brands", brandNames, inviteSelections.brand);
+  createMultiSelect(row, "Markets", MARKETS, inviteSelections.market);
+  createMultiSelect(row, "Cities", CITIES, inviteSelections.city);
+  createMultiSelect(row, "Seniority", seniorityTiers, inviteSelections.seniority);
+  createMultiSelect(row, "Status", ["Active","Inactive"], inviteSelections.status);
+
+  EVENTS.forEach(e=>evSel.innerHTML += `<option value="${e.id}">${e.name}</option>`);
+  evSel.addEventListener("change", updateInviteList);
+}
+
+function getFilteredBase(){
+  return contacts.filter(c =>
+    inviteSelections.division.has(c.division) &&
+    inviteSelections.brand.has(c.brand) &&
+    inviteSelections.market.has(c.market) &&
+    inviteSelections.city.has(c.city) &&
+    inviteSelections.seniority.has(c.seniority) &&
+    inviteSelections.status.has(c.status)
+  );
+}
+
+function getInviteList(){
+  let base = getFilteredBase();
+  const excludeEventId = document.getElementById("invExcludeEvent").value;
+  if(excludeEventId){
+    const alreadyIds = attendance.filter(a=>a.eventId===excludeEventId).map(a=>a.contactId);
+    base = base.filter(c => !alreadyIds.includes(c.id));
+  }
+  const filterMatchIds = new Set(base.map(c=>c.id));
+  const manualAddIds = [...inviteOverrides.entries()].filter(([id,val])=>val===true).map(([id])=>id);
+  const candidateIds = new Set([...filterMatchIds, ...manualAddIds]);
+
+  return contacts.filter(c=>{
+    if(!candidateIds.has(c.id)) return false;
+    if(inviteOverrides.has(c.id)) return inviteOverrides.get(c.id);
+    return filterMatchIds.has(c.id);
+  });
+}
+
+function updateInviteList(){
+  const list = getInviteList();
+  document.getElementById("inviteCount").textContent = list.length + " contact" + (list.length===1?"":"s") + " selected for this invite list";
+  const rows = list.map(c=>`
+    <tr class="invite-row" data-id="${c.id}">
+      <td><input type="checkbox" class="invite-row-check" checked data-id="${c.id}"></td>
+      <td>${c.first} ${c.last}</td><td>${c.title}</td><td>${c.brand}</td><td>${c.city}</td><td>${c.email}</td>
+    </tr>`).join("");
+  document.getElementById("invitePreview").innerHTML = list.length ? `
+    <table class="result-table">
+      <thead><tr><th></th><th>Name</th><th>Title</th><th>Brand</th><th>City</th><th>Email</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  ` : `<div class="empty-state">No contacts selected. Adjust the filters above or search to add someone directly.</div>`;
+
+  document.querySelectorAll(".invite-row-check").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      inviteOverrides.set(cb.dataset.id, cb.checked);
+      updateInviteList();
+    });
+  });
+}
+
+document.getElementById("inviteSelectAllBtn").addEventListener("click", ()=>{
+  getInviteList().forEach(c=>inviteOverrides.set(c.id, true));
+  updateInviteList();
+});
+document.getElementById("inviteDeselectAllBtn").addEventListener("click", ()=>{
+  getInviteList().forEach(c=>inviteOverrides.set(c.id, false));
+  updateInviteList();
+});
+
+document.getElementById("inviteSearchInput").addEventListener("input", (e)=>{
+  const term = e.target.value.trim().toLowerCase();
+  const box = document.getElementById("inviteSearchResults");
+  if(!term){ box.classList.remove("open"); box.innerHTML=""; return; }
+  const matches = contacts.filter(c =>
+    (c.first+" "+c.last+" "+c.email+" "+c.id).toLowerCase().includes(term)
+  ).slice(0, 8);
+  box.innerHTML = matches.length ? matches.map(c=>`
+    <div class="search-result-item" data-id="${c.id}">
+      <strong>${c.first} ${c.last}</strong> — ${c.title}, ${c.brand}<br>
+      <span style="color:var(--slate);">${c.email}</span>
+    </div>`).join("") : `<div class="search-result-item" style="color:var(--slate);">No matches</div>`;
+  box.classList.add("open");
+  box.querySelectorAll(".search-result-item[data-id]").forEach(item=>{
+    item.addEventListener("click", (ev)=>{
+      ev.stopPropagation();
+      inviteOverrides.set(item.dataset.id, true);
+      document.getElementById("inviteSearchInput").value = "";
+      box.classList.remove("open"); box.innerHTML = "";
+      updateInviteList();
+    });
+  });
+});
+document.getElementById("inviteSearchInput").addEventListener("click", (e)=> e.stopPropagation());
+document.getElementById("inviteSearchResults").addEventListener("click", (e)=> e.stopPropagation());
+
+document.getElementById("inviteDownloadBtn").addEventListener("click", ()=>{
+  const list = getInviteList();
+  const ws = XLSX.utils.json_to_sheet(list.map(c=>({
+    "First Name":c.first, "Last Name":c.last, "Email Address":c.email, "Title":c.title, "Brand":c.brand, "Market":c.market, "City":c.city
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Invite List");
+  XLSX.writeFile(wb, "invite-list.xlsx");
+});
+
+document.getElementById("inviteCopyBtn").addEventListener("click", ()=>{
+  const list = getInviteList();
+  const emails = list.map(c=>c.email).join("; ");
+  const btn = document.getElementById("inviteCopyBtn");
+  const done = (ok)=>{ btn.textContent = ok ? "Copied!" : "Copy failed — select manually"; setTimeout(()=>btn.textContent="Copy Emails to Clipboard", 1800); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(emails).then(()=>done(true)).catch(()=>done(false));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = emails; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(true); } catch(e){ done(false); }
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------------- UPLOAD / UPDATE CONTACTS ---------------- */
+const CONTACT_HEADER_MAP = {
+  "division of business":"division",
+  "brand":"brand",
+  "contact id":"id",
+  "first name":"first",
+  "last name":"last",
+  "function":"function",
+  "title":"title",
+  "email address":"email",
+  "market":"market",
+  "city":"city",
+  "seniority level tier":"seniority",
+  "active/inactive":"status",
+  "status":"status",
+};
+const contactsUploadZone = document.getElementById("contactsUploadZone");
+const contactsFileInput = document.getElementById("contactsFileInput");
+contactsUploadZone.addEventListener("click", ()=> contactsFileInput.click());
+contactsFileInput.addEventListener("change", handleContactsUpload);
+
+["dragenter","dragover"].forEach(evt=>{
+  contactsUploadZone.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    contactsUploadZone.classList.add("drag-active");
+  });
+});
+["dragleave","dragend"].forEach(evt=>{
+  contactsUploadZone.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    contactsUploadZone.classList.remove("drag-active");
+  });
+});
+contactsUploadZone.addEventListener("drop", (e)=>{
+  e.preventDefault(); e.stopPropagation();
+  contactsUploadZone.classList.remove("drag-active");
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if(file){
+    contactsFileInput.files = e.dataTransfer.files;
+    handleContactsUpload({target:{files:[file]}});
+  }
+});
+
+function handleContactsUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt)=>{
+    const data = new Uint8Array(evt.target.result);
+    const wb = XLSX.read(data, {type:"array"});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet);
+    previewContactsUpload(rows);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function previewContactsUpload(rows){
+  let added = 0, updated = 0, skipped = 0;
+  rows.forEach(row=>{
+    const norm = {};
+    Object.keys(row).forEach(key=>{
+      const nk = key.trim().toLowerCase().replace(/\s+/g," ");
+      if(CONTACT_HEADER_MAP[nk]) norm[CONTACT_HEADER_MAP[nk]] = row[key];
+    });
+    const id = norm.id ? String(norm.id).trim() : "";
+    if(!id){ skipped++; return; }
+
+    let statusVal = norm.status ? String(norm.status).trim() : "";
+    if(statusVal) statusVal = /inactive/i.test(statusVal) ? "Inactive" : "Active";
+
+    const existing = contacts.find(c => c.id.toLowerCase() === id.toLowerCase());
+    if(existing){
+      if(norm.division) existing.division = String(norm.division).trim();
+      if(norm.brand) existing.brand = String(norm.brand).trim();
+      if(norm.first) existing.first = String(norm.first).trim();
+      if(norm.last) existing.last = String(norm.last).trim();
+      if(norm.function) existing.function = String(norm.function).trim();
+      if(norm.title) existing.title = String(norm.title).trim();
+      if(norm.email) existing.email = String(norm.email).trim();
+      if(norm.market) existing.market = String(norm.market).trim();
+      if(norm.city) existing.city = String(norm.city).trim();
+      if(norm.seniority) existing.seniority = String(norm.seniority).trim();
+      if(statusVal) existing.status = statusVal;
+      updated++;
+    } else {
+      contacts.unshift({
+        id: id,
+        division: norm.division ? String(norm.division).trim() : "",
+        brand: norm.brand ? String(norm.brand).trim() : "",
+        first: norm.first ? String(norm.first).trim() : "",
+        last: norm.last ? String(norm.last).trim() : "",
+        function: norm.function ? String(norm.function).trim() : "",
+        title: norm.title ? String(norm.title).trim() : "",
+        email: norm.email ? String(norm.email).trim() : "",
+        market: norm.market ? String(norm.market).trim() : "",
+        city: norm.city ? String(norm.city).trim() : "",
+        seniority: norm.seniority ? String(norm.seniority).trim() : "Coordinator / Specialist",
+        status: statusVal || "Active",
+      });
+      added++;
+    }
+  });
+  persist();
+  document.getElementById("contactsUploadPreview").innerHTML = `
+    <div class="chat-response" style="margin-top:18px;">
+      <div class="chat-response-text">
+        Processed ${rows.length} row(s): <strong>${added}</strong> new contact(s) added,
+        <strong>${updated}</strong> existing contact(s) updated by Contact ID,
+        <strong>${skipped}</strong> row(s) skipped (missing Contact ID).
+      </div>
+    </div>`;
+  renderContacts(); renderDashboard();
+}
+
+/* ---------------- GLOBAL SEARCH ---------------- */
+document.getElementById("globalSearch").addEventListener("input", (e)=>{
+  const term = e.target.value.toLowerCase();
+  if(!term) return;
+  document.querySelector('.nav-item[data-tab="contacts"]').click();
+  document.getElementById("contactsGrid").innerHTML = contacts.filter(c=>
+    (c.first+" "+c.last+" "+c.brand+" "+c.title+" "+c.email).toLowerCase().includes(term)
+  ).map(cardHTML).join("") || `<div class="empty-state">No matches.</div>`;
+  attachCardHandlers();
+});
+
+/* ---------------- LOAD FROM REPO FILES (contacts.xlsx / attendance.xlsx) ---------------- */
+async function fetchExcelRows(url){
+  try{
+    const res = await fetch(url, {cache:"no-store"});
+    if(!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    const wb = XLSX.read(new Uint8Array(buf), {type:"array"});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet);
+    return rows.length ? rows : null;
+  } catch(e){
+    return null;
+  }
+}
+
+function buildContactsFromRows(rows){
+  const out = [];
+  rows.forEach(row=>{
+    const norm = {};
+    Object.keys(row).forEach(key=>{
+      const nk = key.trim().toLowerCase().replace(/\s+/g," ");
+      if(CONTACT_HEADER_MAP[nk]) norm[CONTACT_HEADER_MAP[nk]] = row[key];
+    });
+    const id = norm.id ? String(norm.id).trim() : "";
+    if(!id) return;
+    let statusVal = norm.status ? String(norm.status).trim() : "Active";
+    statusVal = /inactive/i.test(statusVal) ? "Inactive" : "Active";
+    out.push({
+      id: id,
+      division: norm.division ? String(norm.division).trim() : "",
+      brand: norm.brand ? String(norm.brand).trim() : "",
+      first: norm.first ? String(norm.first).trim() : "",
+      last: norm.last ? String(norm.last).trim() : "",
+      function: norm.function ? String(norm.function).trim() : "",
+      title: norm.title ? String(norm.title).trim() : "",
+      email: norm.email ? String(norm.email).trim() : "",
+      market: norm.market ? String(norm.market).trim() : "",
+      city: norm.city ? String(norm.city).trim() : "",
+      seniority: norm.seniority ? String(norm.seniority).trim() : "Coordinator / Specialist",
+      status: statusVal,
+    });
+  });
+  return out;
+}
+
+function buildAttendanceFromRows(rows, contactsList){
+  const att = [];
+  rows.forEach(r=>{
+    const cid = r["Contact ID"] ? String(r["Contact ID"]).trim() : "";
+    const evName = r["Event Name"];
+    if(!cid || !evName) return;
+    const contact = contactsList.find(c=>c.id.toLowerCase()===cid.toLowerCase());
+    let ev = EVENTS.find(e=>e.name===evName);
+    if(!ev){
+      ev = {id:"E"+(EVENTS.length+1), name: evName, date: r["Event Date"] || ""};
+      EVENTS.push(ev);
+    }
+    if(contact && !att.find(a=>a.contactId===contact.id && a.eventId===ev.id)){
+      att.push({contactId:contact.id, eventId:ev.id, matched:"Yes"});
+    }
+  });
+  return att;
+}
+
+async function initializeData(){
+  const statusEl = document.getElementById("syncStatus");
+  const contactRows = await fetchExcelRows("./contacts.xlsx");
+  const attendanceRows = await fetchExcelRows("./attendance.xlsx");
+
+  if(contactRows){
+    contacts = buildContactsFromRows(contactRows);
+    attendance = attendanceRows ? buildAttendanceFromRows(attendanceRows, contacts) : [];
+    statusEl.textContent = "Loaded from contacts.xlsx" + (attendanceRows ? " and attendance.xlsx" : " (no attendance.xlsx found)") + " in the repo.";
+  } else {
+    contacts = seedContacts();
+    attendance = seedAttendance(contacts);
+    statusEl.textContent = "No contacts.xlsx found in the repo — showing sample demo data. Export and upload real files to replace it.";
+  }
+  persist();
+  renderDashboard();
+  renderContacts();
+  renderEvents();
+}
+
+document.getElementById("exportContactsBtn").addEventListener("click", ()=>{
+  const ws = XLSX.utils.json_to_sheet(contacts.map(c=>({
+    "Division of Business": c.division, "Brand": c.brand, "Contact ID": c.id,
+    "First Name": c.first, "Last Name": c.last, "Function": c.function, "Title": c.title,
+    "Email Address": c.email, "Market": c.market, "City": c.city,
+    "Seniority Level Tier": c.seniority, "Active/Inactive": c.status
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Contacts");
+  XLSX.writeFile(wb, "contacts.xlsx");
+});
+
+document.getElementById("exportAttendanceBtn").addEventListener("click", ()=>{
+  const rows = attendance.map(a=>{
+    const c = contacts.find(x=>x.id===a.contactId);
+    const ev = EVENTS.find(e=>e.id===a.eventId);
+    return {
+      "Contact ID": a.contactId,
+      "First Name": c ? c.first : "",
+      "Last Name": c ? c.last : "",
+      "Brand": c ? c.brand : "",
+      "Event Name": ev ? ev.name : "",
+      "Event Date": ev ? ev.date : "",
+      "Matched": a.matched || "Yes"
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+  XLSX.writeFile(wb, "attendance.xlsx");
+});
+
+document.getElementById("reloadFromGithubBtn").addEventListener("click", ()=>{
+  if(!confirm("This discards any local unsaved edits in this browser and reloads contacts.xlsx / attendance.xlsx from the repo. Continue?")) return;
+  localStorage.removeItem("demo_contacts");
+  localStorage.removeItem("demo_attendance");
+  initializeData();
+});
+
+/* ---------------- INIT ---------------- */
+["dragover","drop"].forEach(evt=>{
+  window.addEventListener(evt, (e)=>{
+    if(!e.target.closest(".upload-zone")) e.preventDefault();
+  });
+});
+initializeData();
+</script>
+
+
+<!-- =========================================================
+  LVMH MAD ENHANCEMENT PACK
+  Adds: persistent invite cart, saved/collaborative-style lists,
+  event attendee explorer, leadership categories, maison grouping,
+  and people changes tracking.
+  Safe to remove: delete this entire block.
+========================================================= -->
+<script>
+(function(){
+  const ENHANCE_VERSION = "2026-07-14";
+  const LEADERSHIP_CATEGORIES = [
+    "President",
+    "Head of Media",
+    "Head of Communications",
+    "Digital Lead",
+    "Marketing Lead",
+    "CRM Lead",
+    "Retail Lead",
+    "Other"
+  ];
+  const LS_CURRENT_INVITE = "lvmh_current_invite_cart_v1";
+  const LS_SAVED_LISTS = "lvmh_saved_invite_lists_v1";
+
+  let currentInviteCart = new Set(JSON.parse(localStorage.getItem(LS_CURRENT_INVITE) || "[]"));
+  let savedInviteLists = JSON.parse(localStorage.getItem(LS_SAVED_LISTS) || "[]");
+  let contactsViewMode = "people";
+  let contactsSortMode = "name";
+
+  function saveCart(){
+    localStorage.setItem(LS_CURRENT_INVITE, JSON.stringify([...currentInviteCart]));
+  }
+  function saveLists(){
+    localStorage.setItem(LS_SAVED_LISTS, JSON.stringify(savedInviteLists));
+  }
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function byName(a,b){ return ((a.last||"")+(a.first||"")).localeCompare((b.last||"")+(b.first||"")); }
+  function byMaison(a,b){ return (a.brand||"").localeCompare(b.brand||"") || byName(a,b); }
+
+  function inferLeadershipCategory(c){
+    const t = ((c.title||"") + " " + (c.function||"")).toLowerCase();
+    if(/president|ceo|chief executive/.test(t)) return "President";
+    if(/head of media|global media|media lead|media director|media & performance/.test(t)) return "Head of Media";
+    if(/communication|communications|comms|public relations|pr/.test(t)) return "Head of Communications";
+    if(/digital|e-commerce|ecommerce|social/.test(t)) return "Digital Lead";
+    if(/marketing/.test(t)) return "Marketing Lead";
+    if(/crm|client development|clienteling/.test(t)) return "CRM Lead";
+    if(/retail/.test(t)) return "Retail Lead";
+    return "Other";
+  }
+
+  function normalizeEnhancedContactFields(){
+    contacts.forEach((c, idx)=>{
+      if(!c.leadershipCategory) c.leadershipCategory = inferLeadershipCategory(c);
+      if(!("joinDate" in c)) c.joinDate = "";
+      if(!("leaveDate" in c)) c.leaveDate = c.status === "Inactive" ? "" : "";
+      if(!("lastChanged" in c)) c.lastChanged = "";
+      if(!("changedBy" in c)) c.changedBy = "";
+      if(!c.id) c.id = "TEMP-" + String(idx+1).padStart(3,"0");
+    });
+  }
+
+  const originalPersist = persist;
+  persist = function(){
+    normalizeEnhancedContactFields();
+    saveCart();
+    saveLists();
+    originalPersist();
+  };
+
+  const originalBuildContactsFromRows = buildContactsFromRows;
+  buildContactsFromRows = function(rows){
+    const out = originalBuildContactsFromRows(rows);
+    out.forEach(c=>{
+      c.leadershipCategory = c.leadershipCategory || inferLeadershipCategory(c);
+      c.joinDate = c.joinDate || "";
+      c.leaveDate = c.leaveDate || "";
+      c.changedBy = c.changedBy || "";
+      c.lastChanged = c.lastChanged || "";
+    });
+    return out;
+  };
+
+  function ensureStyle(){
+    const style = document.createElement("style");
+    style.textContent = `
+      .enhance-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center;}
+      .enhance-pill{display:inline-flex;align-items:center;gap:5px;background:var(--white);border:1px solid #E3DED3;color:var(--slate);border-radius:3px;padding:3px 7px;font-size:10px;font-weight:700;letter-spacing:.2px;}
+      .cart-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr);gap:16px;align-items:start;}
+      .cart-panel{position:sticky;top:18px;}
+      .cart-item{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;border-bottom:1px solid #F0ECE3;padding:8px 0;font-size:12px;}
+      .cart-item:last-child{border-bottom:none;}
+      .link-action{color:var(--rust);cursor:pointer;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+      .maison-group{background:var(--cream);border:1px solid #E9E3D6;border-radius:var(--radius);margin-bottom:14px;overflow:hidden;}
+      .maison-header{background:var(--navy);color:var(--white);padding:9px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+      .maison-body{padding:10px 12px;background:var(--white);}
+      .mini-table{width:100%;border-collapse:collapse;font-size:12px;}
+      .mini-table th{text-align:left;color:var(--slate);font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid #E9E3D6;padding:6px;}
+      .mini-table td{padding:7px 6px;border-bottom:1px solid #F0ECE3;vertical-align:top;}
+      .event-explorer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+      .saved-list-card{background:var(--cream);border:1px solid #E9E3D6;border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+      .change-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+      @media(max-width:980px){.cart-layout{grid-template-columns:1fr}.cart-panel{position:static}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function addNavAndTabs(){
+    const toolsGroup = Array.from(document.querySelectorAll(".nav-group")).find(g => (g.querySelector(".nav-label")||{}).textContent === "Tools");
+    if(toolsGroup && !document.querySelector('.nav-item[data-tab="eventExplorer"]')){
+      toolsGroup.insertAdjacentHTML("beforeend", `
+        <div class="nav-item" data-tab="eventExplorer">Event Explorer</div>
+        <div class="nav-item" data-tab="savedLists">Saved Lists <span class="nav-badge" id="navSavedListsCount">0</span></div>
+        <div class="nav-item" data-tab="peopleChanges">Entered / Left</div>
+      `);
+    }
+    const footer = document.querySelector(".app-footer");
+    if(footer && !document.getElementById("tab-eventExplorer")){
+      footer.insertAdjacentHTML("beforebegin", `
+        <div class="tab-panel hidden" id="tab-eventExplorer">
+          <div class="panel">
+            <div class="section-label">Event attendee explorer</div>
+            <p style="color:var(--slate);font-size:12.5px;margin-bottom:14px;">Select an event to view the full attendee list, choose specific attendees, and add them to the invite list you are building.</p>
+            <div class="event-explorer-grid" id="eventExplorerGrid"></div>
+          </div>
+        </div>
+        <div class="tab-panel hidden" id="tab-savedLists">
+          <div class="panel" style="max-width:900px;">
+            <div class="section-label">Saved collaborative invite lists</div>
+            <p style="color:var(--slate);font-size:12.5px;margin-bottom:14px;">Save the current invite cart, reopen previous lists, and export lists for upload or sharing. The contributor fields are ready for the team workflow.</p>
+            <div class="enhance-toolbar">
+              <input type="text" id="savedListNameInput" placeholder="List name, e.g. ABM 2027 Invite List" style="min-width:260px;">
+              <input type="text" id="savedListContributorsInput" placeholder="Contributors, e.g. Isabella, Katie" style="min-width:260px;">
+              <button class="btn small" id="saveCurrentListBtn">Save Current List</button>
+              <button class="btn secondary small" id="exportSavedListsBtn">Export Saved Lists</button>
+            </div>
+            <div id="savedListsContainer"></div>
+          </div>
+        </div>
+        <div class="tab-panel hidden" id="tab-peopleChanges">
+          <div class="change-grid">
+            <div class="panel">
+              <div class="section-label">Entered / new contacts</div>
+              <div id="joinedContactsList"></div>
+            </div>
+            <div class="panel">
+              <div class="section-label">Left / inactive contacts</div>
+              <div id="leftContactsList"></div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    document.querySelectorAll(".nav-item").forEach(item=>{
+      if(item.dataset.enhancedBound) return;
+      item.dataset.enhancedBound = "1";
+      item.addEventListener("click", ()=>{
+        document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));
+        item.classList.add("active");
+        const tab = item.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p=>p.classList.add("hidden"));
+        const panel = document.getElementById("tab-"+tab);
+        if(panel) panel.classList.remove("hidden");
+        document.getElementById("pageTitle").textContent = item.textContent.trim().replace(/\d+$/,'').trim();
+        if(tab==="contacts") renderContacts();
+        if(tab==="events") renderEvents();
+        if(tab==="dashboard") renderDashboard();
+        if(tab==="invite") { populateInviteFilters(); updateInviteList(); }
+        if(tab==="eventExplorer") renderEventExplorer();
+        if(tab==="savedLists") renderSavedLists();
+        if(tab==="peopleChanges") renderPeopleChanges();
+      });
+    });
+  }
+
+  const oldCardHTML = cardHTML;
+  cardHTML = function(c){
+    const html = oldCardHTML(c);
+    const chip = `<span class="meta-chip">${c.leadershipCategory || inferLeadershipCategory(c)}</span>`;
+    return html.replace('</div>\n      <div class="tags-row">', `${chip}</div>\n      <div class="tags-row">`);
+  };
+
+  function ensureContactControls(){
+    const filters = document.querySelector('#tab-contacts .filters-row');
+    if(filters && !document.getElementById('fLeadership')){
+      filters.insertAdjacentHTML('beforeend', `
+        <select id="fLeadership"><option value="">All Categories</option>${LEADERSHIP_CATEGORIES.map(x=>`<option value="${x}">${x}</option>`).join("")}</select>
+        <select id="contactsSortMode"><option value="name">Sort by Name</option><option value="maison">Sort by Maison</option><option value="category">Sort by Category</option></select>
+        <button class="btn secondary small" id="toggleMaisonViewBtn" type="button">Maison View</button>
+      `);
+      document.getElementById('fLeadership').addEventListener('change', renderContacts);
+      document.getElementById('contactsSortMode').addEventListener('change', e=>{ contactsSortMode = e.target.value; renderContacts(); });
+      document.getElementById('toggleMaisonViewBtn').addEventListener('click', ()=>{
+        contactsViewMode = contactsViewMode === "people" ? "maison" : "people";
+        document.getElementById('toggleMaisonViewBtn').textContent = contactsViewMode === "people" ? "Maison View" : "People View";
+        renderContacts();
+      });
+    }
+  }
+
+  const originalRenderContacts = renderContacts;
+  renderContacts = function(){
+    normalizeEnhancedContactFields();
+    populateFilters();
+    ensureContactControls();
+    const banner = document.getElementById("eventFilterBanner");
+    if(activeEventFilter){
+      banner.innerHTML = `
+        <div class="chat-response" style="border-top-color:var(--dark-blue); margin-bottom:16px;">
+          <div class="chat-response-text">Showing attendees of <strong>${activeEventFilter.name}</strong>.
+          <span id="clearEventFilterBtn" style="color:var(--rust); cursor:pointer; font-weight:700; margin-left:8px;">Clear ×</span></div>
+        </div>`;
+      document.getElementById("clearEventFilterBtn").onclick = ()=>{ activeEventFilter = null; renderContacts(); };
+    } else { banner.innerHTML = ""; }
+    const mk = document.getElementById("fMarket").value;
+    const ct = document.getElementById("fCity").value;
+    const sn = document.getElementById("fSeniority").value;
+    const st = document.getElementById("fStatus").value;
+    const cat = (document.getElementById("fLeadership") || {}).value || "";
+    let list = contacts.filter(c =>
+      (!mk || c.market===mk) && (!ct || c.city===ct) && (!sn || c.seniority===sn) && (!st || c.status===st) && (!cat || c.leadershipCategory===cat)
+    );
+    if(activeEventFilter){
+      const attendedIds = attendance.filter(a=>a.eventId===activeEventFilter.id).map(a=>a.contactId);
+      list = list.filter(c=>attendedIds.includes(c.id));
+    }
+    if(contactsSortMode === "maison") list.sort(byMaison);
+    else if(contactsSortMode === "category") list.sort((a,b)=>(a.leadershipCategory||"").localeCompare(b.leadershipCategory||"") || byName(a,b));
+    else list.sort(byName);
+    const grid = document.getElementById("contactsGrid");
+    if(!list.length){ grid.innerHTML = `<div class="empty-state">No contacts match these filters.</div>`; return; }
+    if(contactsViewMode === "maison"){
+      const groups = {};
+      list.forEach(c=>{ (groups[c.brand || "Unassigned Maison"] ||= []).push(c); });
+      grid.innerHTML = `<div style="grid-column:1/-1;">` + Object.keys(groups).sort().map(brand=>`
+        <div class="maison-group">
+          <div class="maison-header"><span>${brand}</span><span>${groups[brand].length} contact${groups[brand].length===1?'':'s'}</span></div>
+          <div class="maison-body">
+            <table class="mini-table"><thead><tr><th>Name</th><th>Category</th><th>Title</th><th>Email</th></tr></thead>
+            <tbody>${groups[brand].sort(byName).map(c=>`<tr class="contact-row-mini" data-id="${c.id}" style="cursor:pointer;"><td><strong>${c.first} ${c.last}</strong></td><td>${c.leadershipCategory||"Other"}</td><td>${c.title||""}</td><td>${c.email||""}</td></tr>`).join("")}</tbody></table>
+          </div>
+        </div>`).join("") + `</div>`;
+      document.querySelectorAll('.contact-row-mini').forEach(row=>row.addEventListener('click',()=>openContactModal(row.dataset.id)));
+    } else {
+      grid.innerHTML = list.map(cardHTML).join("");
+      attachCardHandlers();
+    }
+  };
+
+  const originalOpenContactModal = openContactModal;
+  openContactModal = function(id){
+    const c = contacts.find(x=>x.id===id);
+    if(!c) return;
+    normalizeEnhancedContactFields();
+    document.getElementById("modalTitle").textContent = c.first + " " + c.last;
+    const tags = eventsForContact(c.id).map(e=>`<span class="tag">${e.name}</span>`).join("") || '<span style="color:var(--slate); font-size:12px;">No events recorded</span>';
+    document.getElementById("modalBody").innerHTML = `
+      <div class="form-row"><label>First Name</label><input type="text" id="editFirst" value="${c.first||""}"></div>
+      <div class="form-row"><label>Last Name</label><input type="text" id="editLast" value="${c.last||""}"></div>
+      <div class="form-row"><label>Title</label><input type="text" id="editTitle" value="${c.title||""}"></div>
+      <div class="form-row"><label>Leadership Category</label><select id="editLeadership">${LEADERSHIP_CATEGORIES.map(x=>`<option ${x===(c.leadershipCategory||inferLeadershipCategory(c))?'selected':''}>${x}</option>`).join("")}</select></div>
+      <div class="form-row"><label>Brand / Maison</label><input type="text" id="editBrand" value="${c.brand||""}"></div>
+      <div class="form-row"><label>Email</label><input type="text" id="editEmail" value="${c.email||""}"></div>
+      <div class="form-row"><label>Market</label><select id="editMarket">${MARKETS.map(m=>`<option ${m===c.market?'selected':''}>${m}</option>`).join('')}</select></div>
+      <div class="form-row"><label>City</label><select id="editCity">${CITIES.map(ct=>`<option ${ct===c.city?'selected':''}>${ct}</option>`).join('')}</select></div>
+      <div class="form-row"><label>Seniority Level Tier</label><select id="editSeniority">${["Coordinator / Specialist","Manager+","Director+","C-Suite / EVP"].map(s=>`<option ${s===c.seniority?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="form-row"><label>Status</label><select id="editStatus"><option ${c.status==='Active'?'selected':''}>Active</option><option ${c.status==='Inactive'?'selected':''}>Inactive</option></select></div>
+      <div class="form-row"><label>Entered / Join Date</label><input type="date" id="editJoinDate" value="${c.joinDate||""}"></div>
+      <div class="form-row"><label>Left / Departure Date</label><input type="date" id="editLeaveDate" value="${c.leaveDate||""}"></div>
+      <div class="form-row"><label>Events Attended</label><div class="tags-row">${tags}</div></div>
+      <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+        <button class="btn small" id="saveContactBtn">Save Changes</button>
+        <button class="btn secondary small" id="addContactToCartBtn">Add to Current Invite List</button>
+        <button class="btn secondary small" id="cancelContactBtn">Cancel</button>
+      </div>`;
+    modalOverlay.classList.add("open");
+    document.getElementById("saveContactBtn").onclick = ()=>{
+      c.first = document.getElementById("editFirst").value;
+      c.last = document.getElementById("editLast").value;
+      c.title = document.getElementById("editTitle").value;
+      c.leadershipCategory = document.getElementById("editLeadership").value;
+      c.brand = document.getElementById("editBrand").value;
+      c.email = document.getElementById("editEmail").value;
+      c.market = document.getElementById("editMarket").value;
+      c.city = document.getElementById("editCity").value;
+      c.seniority = document.getElementById("editSeniority").value;
+      c.status = document.getElementById("editStatus").value;
+      c.joinDate = document.getElementById("editJoinDate").value;
+      c.leaveDate = document.getElementById("editLeaveDate").value;
+      c.lastChanged = todayISO();
+      c.changedBy = "Local editor";
+      persist();
+      modalOverlay.classList.remove("open");
+      renderContacts(); renderDashboard(); renderPeopleChanges();
+    };
+    document.getElementById("addContactToCartBtn").onclick = ()=>{
+      currentInviteCart.add(c.id); saveCart(); updateInviteList(); renderSavedLists();
+      document.getElementById("addContactToCartBtn").textContent = "Added";
+    };
+    document.getElementById("cancelContactBtn").onclick = ()=> modalOverlay.classList.remove("open");
+  };
+
+  const originalPopulateInviteFilters = populateInviteFilters;
+  populateInviteFilters = function(){
+    originalPopulateInviteFilters();
+    if(inviteSelections && !inviteSelections.leadership){
+      inviteSelections.leadership = new Set(LEADERSHIP_CATEGORIES);
+      const row = document.getElementById("inviteMultiSelectRow");
+      createMultiSelect(row, "Categories", LEADERSHIP_CATEGORIES, inviteSelections.leadership);
+    }
+  };
+
+  getFilteredBase = function(){
+    normalizeEnhancedContactFields();
+    return contacts.filter(c =>
+      inviteSelections.division.has(c.division) &&
+      inviteSelections.brand.has(c.brand) &&
+      inviteSelections.market.has(c.market) &&
+      inviteSelections.city.has(c.city) &&
+      inviteSelections.seniority.has(c.seniority) &&
+      inviteSelections.status.has(c.status) &&
+      (!inviteSelections.leadership || inviteSelections.leadership.has(c.leadershipCategory || "Other"))
+    );
+  };
+
+  getInviteList = function(){
+    return contacts.filter(c=>currentInviteCart.has(c.id));
+  };
+
+  function getInviteFilterResults(){
+    let base = getFilteredBase();
+    const excludeEventId = document.getElementById("invExcludeEvent").value;
+    if(excludeEventId){
+      const alreadyIds = attendance.filter(a=>a.eventId===excludeEventId).map(a=>a.contactId);
+      base = base.filter(c => !alreadyIds.includes(c.id));
+    }
+    return base.sort(byMaison);
+  }
+
+  updateInviteList = function(){
+    normalizeEnhancedContactFields();
+    const tab = document.getElementById("tab-invite");
+    const panel = tab.querySelector(".panel");
+    if(panel && !document.getElementById("inviteCartPanel")){
+      const oldPreview = document.getElementById("invitePreview");
+      oldPreview.outerHTML = `
+        <div class="cart-layout">
+          <div>
+            <div class="section-label">Filter results</div>
+            <div id="inviteFilterResults"></div>
+          </div>
+          <div class="panel cart-panel" id="inviteCartPanel" style="box-shadow:none;">
+            <div class="section-label">Current invite list</div>
+            <div id="inviteCartCount" style="margin-bottom:8px;font-size:13px;font-weight:700;color:var(--navy);"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn small" id="saveCartFromInviteBtn">Save List</button>
+              <button class="btn secondary small" id="clearCartBtn">Clear List</button>
+            </div>
+            <div id="invitePreview"></div>
+          </div>
+        </div>`;
+      document.getElementById("saveCartFromInviteBtn").addEventListener("click", ()=>{
+        document.querySelector('.nav-item[data-tab="savedLists"]').click();
+      });
+      document.getElementById("clearCartBtn").addEventListener("click", ()=>{
+        if(confirm("Clear the current invite list in this browser?")){
+          currentInviteCart.clear(); saveCart(); updateInviteList();
+        }
+      });
+    }
+    const filterResults = getInviteFilterResults();
+    document.getElementById("inviteCount").textContent = filterResults.length + " filter result" + (filterResults.length===1?"":"s") + " · " + currentInviteCart.size + " saved in current invite list";
+    const filterRows = filterResults.map(c=>`
+      <tr>
+        <td><button class="btn secondary small add-filter-contact" data-id="${c.id}">${currentInviteCart.has(c.id)?"Added":"Add"}</button></td>
+        <td>${c.first} ${c.last}</td><td>${c.leadershipCategory||"Other"}</td><td>${c.title||""}</td><td>${c.brand||""}</td><td>${c.city||""}</td><td>${c.email||""}</td>
+      </tr>`).join("");
+    document.getElementById("inviteFilterResults").innerHTML = filterResults.length ? `
+      <table class="result-table"><thead><tr><th></th><th>Name</th><th>Category</th><th>Title</th><th>Maison</th><th>City</th><th>Email</th></tr></thead><tbody>${filterRows}</tbody></table>` : `<div class="empty-state">No filter results. Adjust filters above.</div>`;
+    document.querySelectorAll(".add-filter-contact").forEach(btn=>btn.addEventListener("click", ()=>{
+      currentInviteCart.add(btn.dataset.id); saveCart(); updateInviteList();
+    }));
+    const list = getInviteList().sort(byMaison);
+    const cartCount = document.getElementById("inviteCartCount");
+    if(cartCount) cartCount.textContent = list.length + " contact" + (list.length===1?"":"s") + " saved";
+    const cartRows = list.map(c=>`
+      <div class="cart-item">
+        <div><strong>${c.first} ${c.last}</strong><br><span style="color:var(--slate);">${c.leadershipCategory||"Other"} · ${c.brand||""}</span><br><span style="color:var(--slate);">${c.email||""}</span></div>
+        <span class="link-action remove-cart-contact" data-id="${c.id}">Remove</span>
+      </div>`).join("");
+    document.getElementById("invitePreview").innerHTML = list.length ? cartRows : `<div class="empty-state" style="padding:28px 10px;">No contacts saved yet. Add from the filter results, event explorer, or contact cards.</div>`;
+    document.querySelectorAll(".remove-cart-contact").forEach(x=>x.addEventListener("click", ()=>{
+      currentInviteCart.delete(x.dataset.id); saveCart(); updateInviteList();
+    }));
+  };
+
+  document.getElementById("inviteSelectAllBtn").onclick = ()=>{
+    getInviteFilterResults().forEach(c=>currentInviteCart.add(c.id));
+    saveCart(); updateInviteList();
+  };
+  document.getElementById("inviteDeselectAllBtn").onclick = ()=>{
+    getInviteFilterResults().forEach(c=>currentInviteCart.delete(c.id));
+    saveCart(); updateInviteList();
+  };
+  document.getElementById("inviteDownloadBtn").onclick = ()=>{
+    const list = getInviteList().sort(byMaison);
+    const ws = XLSX.utils.json_to_sheet(list.map(c=>({
+      "First Name":c.first, "Last Name":c.last, "Email Address":c.email, "Title":c.title, "Leadership Category":c.leadershipCategory, "Brand":c.brand, "Market":c.market, "City":c.city
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Invite List");
+    XLSX.writeFile(wb, "invite-list.xlsx");
+  };
+  document.getElementById("inviteCopyBtn").onclick = ()=>{
+    const emails = getInviteList().map(c=>c.email).join("; ");
+    const btn = document.getElementById("inviteCopyBtn");
+    const done = (ok)=>{ btn.textContent = ok ? "Copied!" : "Copy failed — select manually"; setTimeout(()=>btn.textContent="Copy Emails to Clipboard", 1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(emails).then(()=>done(true)).catch(()=>done(false)); }
+    else { const ta=document.createElement("textarea"); ta.value=emails; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");done(true)}catch(e){done(false)} document.body.removeChild(ta); }
+  };
+
+  function renderEventExplorer(){
+    normalizeEnhancedContactFields();
+    const box = document.getElementById("eventExplorerGrid");
+    if(!box) return;
+    box.innerHTML = EVENTS.map(ev=>{
+      const attendees = attendance.filter(a=>a.eventId===ev.id).map(a=>contacts.find(c=>c.id===a.contactId)).filter(Boolean).sort(byMaison);
+      return `<div class="panel" style="box-shadow:none;">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;">
+          <div><strong>${ev.name}</strong><br><span style="color:var(--slate);font-size:12px;">${ev.date||"No date"} · ${attendees.length} attendee${attendees.length===1?'':'s'}</span></div>
+          <button class="btn secondary small add-event-all" data-id="${ev.id}">Add All</button>
+        </div>
+        <div style="max-height:280px;overflow:auto;">
+          ${attendees.length ? attendees.map(c=>`<label style="display:flex;gap:7px;align-items:flex-start;font-size:12px;border-bottom:1px solid #F0ECE3;padding:6px 0;"><input type="checkbox" class="event-attendee-check" data-event="${ev.id}" data-id="${c.id}"> <span><strong>${c.first} ${c.last}</strong><br><span style="color:var(--slate);">${c.leadershipCategory||"Other"} · ${c.brand||""}</span></span></label>`).join("") : `<div class="empty-state" style="padding:24px 8px;">No attendance records for this event.</div>`}
+        </div>
+        <button class="btn small add-event-selected" data-id="${ev.id}" style="margin-top:10px;">Add Selected</button>
+      </div>`;
+    }).join("");
+    document.querySelectorAll(".add-event-all").forEach(btn=>btn.addEventListener("click", ()=>{
+      attendance.filter(a=>a.eventId===btn.dataset.id).forEach(a=>currentInviteCart.add(a.contactId));
+      saveCart(); btn.textContent = "Added"; renderSavedLists();
+    }));
+    document.querySelectorAll(".add-event-selected").forEach(btn=>btn.addEventListener("click", ()=>{
+      document.querySelectorAll(`.event-attendee-check[data-event="${btn.dataset.id}"]:checked`).forEach(cb=>currentInviteCart.add(cb.dataset.id));
+      saveCart(); btn.textContent = "Added"; renderSavedLists();
+    }));
+  }
+
+  const oldRenderEvents = renderEvents;
+  renderEvents = function(){
+    oldRenderEvents();
+    const header = document.querySelector('#tab-events .panel');
+    if(header && !document.getElementById('openEventExplorerBtn')){
+      header.insertAdjacentHTML('afterbegin', `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button class="btn secondary small" id="openEventExplorerBtn">Open Event Explorer</button></div>`);
+      document.getElementById('openEventExplorerBtn').addEventListener('click',()=>document.querySelector('.nav-item[data-tab="eventExplorer"]').click());
+    }
+  };
+
+  function renderSavedLists(){
+    const badge = document.getElementById("navSavedListsCount");
+    if(badge) badge.textContent = savedInviteLists.length;
+    const box = document.getElementById("savedListsContainer");
+    if(!box) return;
+    if(!savedInviteLists.length){ box.innerHTML = `<div class="empty-state">No saved lists yet. Build a current invite list, then save it here.</div>`; return; }
+    box.innerHTML = savedInviteLists.map(list=>{
+      const count = (list.contacts||[]).length;
+      const contributors = list.contributors || "";
+      return `<div class="saved-list-card">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+          <div><strong>${list.name}</strong><br><span style="color:var(--slate);font-size:12px;">${count} contact${count===1?'':'s'} · Created ${list.createdDate||""}${contributors ? " · Contributors: " + contributors : ""}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn secondary small load-saved-list" data-id="${list.id}">Open</button>
+            <button class="btn secondary small export-one-list" data-id="${list.id}">Export</button>
+            <button class="btn secondary small delete-saved-list" data-id="${list.id}">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+    document.querySelectorAll(".load-saved-list").forEach(btn=>btn.addEventListener("click", ()=>{
+      const list = savedInviteLists.find(x=>x.id===btn.dataset.id);
+      currentInviteCart = new Set(list.contacts || []); saveCart(); document.querySelector('.nav-item[data-tab="invite"]').click();
+    }));
+    document.querySelectorAll(".delete-saved-list").forEach(btn=>btn.addEventListener("click", ()=>{
+      savedInviteLists = savedInviteLists.filter(x=>x.id!==btn.dataset.id); saveLists(); renderSavedLists();
+    }));
+    document.querySelectorAll(".export-one-list").forEach(btn=>btn.addEventListener("click", ()=>exportSavedInviteList(btn.dataset.id)));
+  }
+
+  function exportSavedInviteList(id){
+    const list = savedInviteLists.find(x=>x.id===id);
+    if(!list) return;
+    const rows = (list.contacts||[]).map(cid=>contacts.find(c=>c.id===cid)).filter(Boolean).map(c=>({
+      "List Name": list.name, "Contributors": list.contributors || "", "Contact ID": c.id, "First Name": c.first, "Last Name": c.last, "Email Address": c.email,
+      "Title": c.title, "Leadership Category": c.leadershipCategory, "Brand": c.brand, "Market": c.market, "City": c.city
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Saved Invite List");
+    XLSX.writeFile(wb, (list.name || "saved-invite-list").replace(/[^a-z0-9]+/gi,"-").toLowerCase() + ".xlsx");
+  }
+
+  function bindSavedListButtons(){
+    const saveBtn = document.getElementById("saveCurrentListBtn");
+    if(saveBtn && !saveBtn.dataset.bound){
+      saveBtn.dataset.bound = "1";
+      saveBtn.addEventListener("click", ()=>{
+        const name = document.getElementById("savedListNameInput").value.trim() || "Untitled Invite List " + todayISO();
+        const contributors = document.getElementById("savedListContributorsInput").value.trim();
+        const existing = savedInviteLists.find(x=>x.name.toLowerCase()===name.toLowerCase());
+        const payload = { id: existing ? existing.id : "LIST-" + Date.now(), name, contributors, createdDate: existing ? existing.createdDate : todayISO(), modifiedDate: todayISO(), contacts: [...currentInviteCart] };
+        if(existing) Object.assign(existing, payload); else savedInviteLists.unshift(payload);
+        saveLists(); renderSavedLists();
+      });
+    }
+    const exportAll = document.getElementById("exportSavedListsBtn");
+    if(exportAll && !exportAll.dataset.bound){
+      exportAll.dataset.bound = "1";
+      exportAll.addEventListener("click", ()=>{
+        const rows = [];
+        savedInviteLists.forEach(list=>{
+          (list.contacts||[]).forEach(cid=>{
+            const c = contacts.find(x=>x.id===cid);
+            if(c) rows.push({"List Name":list.name,"Contributors":list.contributors||"","Created Date":list.createdDate||"","Contact ID":c.id,"First Name":c.first,"Last Name":c.last,"Email Address":c.email,"Title":c.title,"Leadership Category":c.leadershipCategory,"Brand":c.brand,"Market":c.market,"City":c.city});
+          });
+        });
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Saved Lists");
+        XLSX.writeFile(wb, "saved-invite-lists.xlsx");
+      });
+    }
+  }
+
+  function renderPeopleChanges(){
+    normalizeEnhancedContactFields();
+    const joined = contacts.filter(c=>c.joinDate).sort((a,b)=>(b.joinDate||"").localeCompare(a.joinDate||""));
+    const left = contacts.filter(c=>c.leaveDate || c.status==="Inactive").sort((a,b)=>(b.leaveDate||"").localeCompare(a.leaveDate||""));
+    const format = c=>`<div class="cart-item"><div><strong>${c.first} ${c.last}</strong><br><span style="color:var(--slate);">${c.leadershipCategory||"Other"} · ${c.brand||""}</span><br><span style="color:var(--slate);">${c.joinDate?"Entered: "+c.joinDate:""}${c.leaveDate?" Left: "+c.leaveDate:""}${!c.leaveDate && c.status==="Inactive"?"Status: Inactive":""}</span></div><span class="link-action open-change-contact" data-id="${c.id}">Open</span></div>`;
+    document.getElementById("joinedContactsList").innerHTML = joined.length ? joined.map(format).join("") : `<div class="empty-state">No join dates recorded yet.</div>`;
+    document.getElementById("leftContactsList").innerHTML = left.length ? left.map(format).join("") : `<div class="empty-state">No leavers recorded yet.</div>`;
+    document.querySelectorAll(".open-change-contact").forEach(x=>x.addEventListener("click",()=>openContactModal(x.dataset.id)));
+  }
+
+  const oldRenderDashboard = renderDashboard;
+  renderDashboard = function(){
+    normalizeEnhancedContactFields();
+    oldRenderDashboard();
+    if(!document.getElementById("peopleChangesDash")){
+      const recentPanel = document.getElementById("recentContacts").closest(".panel");
+      recentPanel.insertAdjacentHTML("afterend", `
+        <div class="section-label" style="margin-top:26px;">People Changes</div>
+        <div class="panel" id="peopleChangesDash"><div id="peopleChangesDashBody"></div></div>`);
+    }
+    const joined = contacts.filter(c=>c.joinDate).length;
+    const left = contacts.filter(c=>c.leaveDate || c.status==="Inactive").length;
+    document.getElementById("peopleChangesDashBody").innerHTML = `<span class="enhance-pill">${joined} entered</span> <span class="enhance-pill">${left} left / inactive</span> <button class="btn secondary small" id="openPeopleChangesDashBtn" style="margin-left:8px;">View Details</button>`;
+    document.getElementById("openPeopleChangesDashBtn").onclick = ()=>document.querySelector('.nav-item[data-tab="peopleChanges"]').click();
+    renderSavedLists();
+  };
+
+  const oldExportContacts = document.getElementById("exportContactsBtn").onclick;
+  document.getElementById("exportContactsBtn").onclick = ()=>{
+    normalizeEnhancedContactFields();
+    const ws = XLSX.utils.json_to_sheet(contacts.map(c=>({
+      "Division of Business": c.division, "Brand": c.brand, "Contact ID": c.id,
+      "First Name": c.first, "Last Name": c.last, "Function": c.function, "Title": c.title,
+      "Leadership Category": c.leadershipCategory, "Email Address": c.email, "Market": c.market, "City": c.city,
+      "Seniority Level Tier": c.seniority, "Active/Inactive": c.status, "Entered Date": c.joinDate || "", "Left Date": c.leaveDate || ""
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Contacts");
+    XLSX.writeFile(wb, "contacts.xlsx");
+  };
+
+  function bootstrap(){
+    if(!Array.isArray(contacts) || !document.getElementById("tab-dashboard")) return;
+    ensureStyle();
+    normalizeEnhancedContactFields();
+    addNavAndTabs();
+    bindSavedListButtons();
+    renderDashboard();
+    renderSavedLists();
+    persist();
+  }
+  let tries = 0;
+  const timer = setInterval(()=>{
+    tries++;
+    if(contacts && contacts.length){ clearInterval(timer); bootstrap(); }
+    else if(tries > 30){ clearInterval(timer); bootstrap(); }
+  }, 150);
+})();
+</script>
+
+</body>
+</html>
